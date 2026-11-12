@@ -1,15 +1,10 @@
 .sidebar {
-  background: var(--background-muted);
-  border: 1px solid var(--border);
-  padding: var(--space-inset);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
   min-width: 0;
   min-height: 0;
   overflow: auto;
   display: flex;
   flex-direction: column;
-  gap: var(--space-section);
+  gap: var(--space-inset);
   --point-p: var(--ordinal-05);
   --point-q: var(--ordinal-02);
 
@@ -30,9 +25,11 @@
   }
 }
 
-.sidebar > * + * {
-  padding-top: var(--space-section);
-  border-top: 1px solid var(--border);
+.sidebar > * {
+  padding: var(--space-inset) var(--space-inset) var(--space-section);
+  background: var(--section);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
 }
 
 .card_title {
