@@ -1,8 +1,8 @@
 .readout {
   display: flex;
   align-items: center;
+  margin-top: calc(-1 * var(--space-inline));
   min-height: 78px;
-  margin-top: var(--space-inset);
 }
 
 .line {

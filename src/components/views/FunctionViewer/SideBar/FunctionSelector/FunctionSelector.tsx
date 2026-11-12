@@ -32,9 +32,9 @@ export const FunctionSelector = () => {
 
   return (
     <div className={sidebarStyle.card}>
+      <legend className={sidebarStyle.card_title}>Function</legend>
+      <FunctionReadout />
       <fieldset className={style.function_selector}>
-        <legend className={sidebarStyle.card_title}>Function</legend>
-
         <div className={style.function_buttons}>
           {Object.entries(functionLabels).map(([slug, label]) => (
             <label key={slug} className={style.function_input}>
@@ -50,7 +50,6 @@ export const FunctionSelector = () => {
           ))}
         </div>
       </fieldset>
-      <FunctionReadout />
     </div>
   )
 }
