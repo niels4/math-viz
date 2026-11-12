@@ -11,16 +11,16 @@ afterEach(async () => {
 })
 
 describe("the function selector", () => {
-  it("puts the picked function in the URL, and leaves x² out of it", async () => {
+  it("puts the picked function in the URL, and leaves x³ out of it", async () => {
     const screen = await render(<SideBar />)
-    await expect.element(screen.getByLabelText("x²")).toBeChecked()
+    await expect.element(screen.getByLabelText("x³")).toBeChecked()
 
     await screen.getByLabelText("x", { exact: true }).click()
     await expect.element(screen.getByLabelText("x", { exact: true })).toBeChecked()
     expect(window.location.hash).toContain("func=x1")
 
-    await screen.getByLabelText("x²").click()
-    await expect.element(screen.getByLabelText("x²")).toBeChecked()
+    await screen.getByLabelText("x³").click()
+    await expect.element(screen.getByLabelText("x³")).toBeChecked()
     expect(window.location.hash).not.toContain("func")
   })
 
@@ -28,7 +28,7 @@ describe("the function selector", () => {
     await updateLocationHash("#?func=sinx")
     const screen = await render(<SideBar />)
     await expect.element(screen.getByLabelText("sin x")).toBeChecked()
-    expect(toElement(screen.getByLabelText("x²"))).not.toBeChecked()
+    expect(toElement(screen.getByLabelText("x³"))).not.toBeChecked()
   })
 })
 

@@ -31,7 +31,7 @@ const readout = async (hash: string) => {
 describe("the function readout", () => {
   it("shows the bare function when every value is at its default", async () => {
     const line = await readout("")
-    await expect.poll(() => spoken(line)).toBe("f(x) = x²")
+    await expect.poll(() => spoken(line)).toBe("f(x) = x³")
   })
 
   it("prints a link's values with two decimals and true minus signs", async () => {
