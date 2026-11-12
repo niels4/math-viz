@@ -9,7 +9,7 @@
   overflow: auto;
   display: flex;
   flex-direction: column;
-  gap: var(--space-inset);
+  gap: var(--space-section);
   --point-p: var(--ordinal-05);
   --point-q: var(--ordinal-02);
 
@@ -30,10 +30,9 @@
   }
 }
 
-.card {
-  background: var(--section);
-  border-radius: var(--radius-card);
-  padding: var(--space-inset) var(--space-inset) var(--space-section);
+.sidebar > * + * {
+  padding-top: var(--space-section);
+  border-top: 1px solid var(--border);
 }
 
 .card_title {

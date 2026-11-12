@@ -9,7 +9,7 @@ export const PointsSection = () => {
   const titleId = useId()
 
   return (
-    <section className={sidebarStyle.card} aria-labelledby={titleId}>
+    <section aria-labelledby={titleId}>
       <h2 id={titleId} className={sidebarStyle.card_title}>
         Points
       </h2>

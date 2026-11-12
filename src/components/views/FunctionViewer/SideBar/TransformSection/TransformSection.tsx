@@ -14,7 +14,7 @@ export const TransformSection = () => {
   const setJumps = useSetAtom(jumpsAtom)
 
   return (
-    <section className={sidebarStyle.card} aria-labelledby={titleId}>
+    <section aria-labelledby={titleId}>
       <div className={style.head}>
         <h2 id={titleId} className={sidebarStyle.card_title}>
           Transform

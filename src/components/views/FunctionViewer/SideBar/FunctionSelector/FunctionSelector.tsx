@@ -31,7 +31,7 @@ export const FunctionSelector = () => {
   const [func, setFunc] = useQueryParam(funcParam)
 
   return (
-    <div className={sidebarStyle.card}>
+    <div>
       <legend className={sidebarStyle.card_title}>Function</legend>
       <FunctionReadout />
       <fieldset className={style.function_selector}>
