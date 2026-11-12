@@ -20,6 +20,10 @@ export default defineConfig({
   base: "./",
   build: { outDir: "docs", emptyOutDir: true },
 
+  server: {
+    allowedHosts: [".internal"],
+  },
+
   test: {
     attachmentsDir: ".local/vitest-attachments",
     coverage: {
