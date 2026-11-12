@@ -15,7 +15,10 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
   touch-action: none;
+  -webkit-user-select: none;
   user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 
   &[data-cursor="pan"] {
     cursor: crosshair;
