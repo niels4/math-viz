@@ -2,11 +2,10 @@ import cn from "classnames"
 import { useRef, type CSSProperties } from "react"
 
 import { useDevicePixelRatio } from "#src/components/hooks/useDevicePixelRatio.ts"
-import { ArrowRightIcon, Logo } from "#src/components/icons/icons.tsx"
+import { ArrowRightIcon } from "#src/components/icons/icons.tsx"
 import { useAppTheme } from "#src/state/useAppTheme.ts"
 import { param_colours } from "#src/style/param_colours.module.css"
 
-import { TopBarActions } from "../TopBar/TopBarActions"
 import { HeroPlane } from "./HeroPlane"
 import { useFitScale } from "./useFitScale"
 import style from "./WelcomePage.module.css"
@@ -33,33 +32,13 @@ export const WelcomePage = () => {
       data-testid="root-view"
       style={{ "--fit": fit } as CSSProperties}
     >
-      <div className={style.top_bar}>
-        <Logo />
-        <TopBarActions />
-      </div>
       <div className={style.frame}>
         <main className={style.content}>
-          <div className={style.intro}>
-            <h1 className={style.title}>MathViz</h1>
-            <p className={style.description}>
-              A demonstration of interactive UI elements with plotted functions that you can drag and stretch.
-            </p>
-            <div className={style.actions}>
-              <a href="#function-viewer" className={style.cta}>
-                Open the Function Viewer
-                <ArrowRightIcon />
-              </a>
-              <p className={style.hint}>
-                Pick a function, then change
-                {hintParams.map((param) => (
-                  <span key={param} className={style.chip} data-param={param}>
-                    <var>{param}</var>
-                  </span>
-                ))}
-                <span className={style.hint_end}>to apply shifting and scaling transforms</span>
-              </p>
-            </div>
-          </div>
+          <h1 className={style.title}>MathViz</h1>
+          <p className={style.description}>
+            A demonstration of interactive UI elements with plotted functions that you can drag and stretch.
+          </p>
+
           <div className={style.hero}>
             <div className={style.paper_x} />
             <div className={style.paper_y} />
@@ -69,12 +48,28 @@ export const WelcomePage = () => {
               <HeroPlane />
             </a>
           </div>
+
+          <div className={style.actions}>
+            <a href="#function-viewer" className={style.cta}>
+              Open the Function Viewer
+              <ArrowRightIcon />
+            </a>
+            <p className={style.hint}>
+              Pick a function, then change
+              {hintParams.map((param) => (
+                <span key={param} className={style.chip} data-param={param}>
+                  <var>{param}</var>
+                </span>
+              ))}
+              <span className={style.hint_end}>to apply shifting and scaling transforms</span>
+            </p>
+          </div>
         </main>
-        <a href="#dev" className={style.dev_link}>
-          Developer pages
-          <ArrowRightIcon />
-        </a>
       </div>
+      <a href="#dev" className={style.dev_link}>
+        Developer pages
+        <ArrowRightIcon />
+      </a>
     </div>
   )
 }

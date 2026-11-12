@@ -43,42 +43,38 @@
   height: calc(100% / var(--fit));
   transform: scale(var(--fit));
   transform-origin: 0 0;
-}
 
-.top_bar {
-  position: absolute;
-  top: 24px;
-  right: 32px;
-  left: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 40px;
-  z-index: 1;
-  zoom: var(--fit);
-
-  & [popover] {
-    zoom: calc(1 / var(--fit));
+  [data-stacked] & {
+    align-items: start;
+    padding-top: 60px;
   }
 }
 
 .content {
-  display: flex;
-  align-items: center;
-  gap: 60px;
+  display: grid;
+  grid-template:
+    ". hero" 1fr
+    "title hero" auto
+    "description hero" auto
+    "actions hero" auto
+    ". hero" 1fr
+    / 380px 840px;
+  gap: 28px 60px;
 
   [data-stacked] & {
-    flex-direction: column;
+    grid-template:
+      "title"
+      "description"
+      "hero"
+      "actions"
+      / auto;
+    gap: 60px;
   }
 }
 
-.intro {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  gap: 28px;
-  width: 380px;
-
+.title,
+.description,
+.actions {
   [data-stacked] & {
     width: calc(840px / 1.8);
     zoom: 1.8;
@@ -86,6 +82,7 @@
 }
 
 .title {
+  grid-area: title;
   font-size: 96px;
   font-weight: 800;
   line-height: 1;
@@ -94,6 +91,7 @@
 }
 
 .description {
+  grid-area: description;
   font-size: 22px;
   line-height: 1.5;
   color: var(--foreground-muted);
@@ -103,6 +101,7 @@
 .actions {
   display: flex;
   flex-direction: column;
+  grid-area: actions;
   align-items: flex-start;
   gap: 18px;
 }
@@ -166,7 +165,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: var(--weight-strong);
   line-height: 16px;
   color: var(--foreground-muted);
@@ -176,7 +175,8 @@
 
 .hero {
   position: relative;
-  flex: none;
+  grid-area: hero;
+  align-self: center;
   width: 840px;
   height: 520px;
 }
