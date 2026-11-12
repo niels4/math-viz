@@ -20,7 +20,7 @@ export const useMouseHandles = (
   const onPointerMove = (e: ReactPointerEvent<HTMLCanvasElement>) => {
     const clientX = e.nativeEvent.offsetX
     const clientY = e.nativeEvent.offsetY
-    const hoveredHandleIndex = hitTest(grid, handles, [clientX, clientY])
+    const hoveredHandleIndex = hitTest(grid, handles, [clientX, clientY], e.nativeEvent.pointerType)
     const onHoverHandler = handles[hoveredHandleIndex]?.handlers?.onHover
     if (onHoverHandler != null) {
       onHoverHandler(e.nativeEvent, plotPoint(e.nativeEvent))
@@ -46,7 +46,7 @@ export const useMouseHandles = (
 
     const clientX = e.nativeEvent.offsetX
     const clientY = e.nativeEvent.offsetY
-    const pressedHandleIndex = hitTest(grid, handles, [clientX, clientY])
+    const pressedHandleIndex = hitTest(grid, handles, [clientX, clientY], e.nativeEvent.pointerType)
     const handle = handles[pressedHandleIndex]
     const pointerDownHandler = handle?.handlers?.onPointerDown
     if (pointerDownHandler == null) {

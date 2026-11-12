@@ -484,6 +484,7 @@ export const hitTest = (
   grid: GridLayout,
   handles: readonly (PlotHandle | PlotMarker)[],
   [px, py]: [number, number],
+  pointerType = "mouse",
 ): number =>
   handles.findLastIndex((handle) => {
     if (handle.handlers === undefined) {
@@ -492,6 +493,9 @@ export const hitTest = (
     const [x, y] = toPx(grid, handle.point)
     const dx = Math.abs(px - x)
     const dy = Math.abs(py - y)
+    if (pointerType === "touch") {
+      return Math.max(dx, dy) <= markerHitBox / 2
+    }
     if (handle.shape === "diamond") {
       return dx + dy <= diamondRadius
     }

@@ -274,3 +274,56 @@ describe("CartesianPlane", () => {
     expect(canvas.dataset["cursor"]).toBe("pan")
   })
 })
+
+describe("CartesianPlane on touch", () => {
+  it("a finger 18 px off a shift handle drags the handle, not the plane", async () => {
+    const onHoverPoint = vi.fn<(point: PlotPoint | null) => void>()
+    const onDrag = vi.fn<(e: PointerEvent, point: PlotPoint) => void>()
+    const handlesAtom = atom<PlotHandle[]>([])
+    const Plane = () => (
+      <CartesianPlane
+        curves={[]}
+        handles={useAtomValue(handlesAtom)}
+        lines={[]}
+        markers={[]}
+        onHoverPoint={onHoverPoint}
+      />
+    )
+    await render(<Plane />)
+    const canvas = toElement(document.querySelector("canvas"))
+    const finger = (type: string, clientX: number, buttons: number) =>
+      act(() =>
+        canvas.dispatchEvent(
+          new PointerEvent(type, {
+            bubbles: true,
+            pointerId: 1,
+            pointerType: "touch",
+            button: 0,
+            buttons,
+            clientX,
+            clientY: 150,
+          }),
+        ),
+      )
+
+    finger("pointermove", 200, 0)
+    const under = onHoverPoint.mock.lastCall?.[0]
+    if (under == null) {
+      throw new Error("the plane reported no point under the finger")
+    }
+    act(() =>
+      getDefaultStore().set(handlesAtom, [
+        { point: under, shape: "diamond", handlers: { onPointerDown: () => {}, onDrag } },
+      ]),
+    )
+
+    finger("pointerdown", 218, 1)
+    expect(canvas.dataset["cursor"]).toBe("grab-active")
+
+    finger("pointermove", 258, 1)
+    expect(onDrag.mock.lastCall?.[1].x).toBeCloseTo(under.x + 1.16)
+
+    finger("pointerup", 258, 0)
+    expect(canvas.dataset["cursor"]).toBe("pan")
+  })
+})
