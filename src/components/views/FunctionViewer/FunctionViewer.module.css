@@ -5,6 +5,14 @@
   grid-template-rows: max-content minmax(0, 1fr);
   grid-template-columns: 360px minmax(0, 1fr);
   height: 100dvh;
+  --top-bar: var(--background-muted);
+
+  &[data-theme="clean-teal"],
+  &[data-theme="educational-warm"],
+  &[data-theme="sage-editorial"] {
+    background: var(--background-muted);
+    --top-bar: var(--card);
+  }
 
   @media (max-width: 960px) {
     grid-template-columns: 320px minmax(0, 1fr);

@@ -1,5 +1,5 @@
 .top_bar {
-  background: var(--background-muted);
+  background: var(--top-bar);
   border: 1px solid var(--border);
   height: 64px;
   padding: 0 var(--space-card);

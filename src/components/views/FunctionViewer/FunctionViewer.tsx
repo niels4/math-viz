@@ -24,7 +24,12 @@ import { useShownTransform } from "./useShownTransform"
 import { useTransformHandles } from "./useTransformHandles"
 
 const Page = ({ children }: { children: ReactNode | ReactNode[] }) => {
-  return <div className={style.page}>{children}</div>
+  const { themeSlug } = useAppTheme()
+  return (
+    <div className={style.page} data-theme={themeSlug}>
+      {children}
+    </div>
+  )
 }
 
 // Matches --point-p in SideBar.module.css.
