@@ -1,6 +1,6 @@
 .page {
   display: grid;
-  padding: var(--space-section);
+  padding: var(--page-padding);
   gap: var(--space-inset);
   grid-template-rows: max-content minmax(0, 1fr);
   grid-template-columns: 360px minmax(0, 1fr);
