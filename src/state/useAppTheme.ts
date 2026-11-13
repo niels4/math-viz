@@ -17,7 +17,7 @@ export type SystemColorScheme = "dark" | "light"
 export type LightDarkOptionSlug = "system" | SystemColorScheme
 
 export const DARK_THEME_SLUGS = ["arctic-ice", "tron-cyan", "midnight-violet"] as const
-export const LIGHT_THEME_SLUGS = ["clean-teal", "educational-warm", "sage-editorial"] as const
+export const LIGHT_THEME_SLUGS = ["educational-warm", "clean-teal", "sage-editorial"] as const
 
 export type DarkThemeSlug = (typeof DARK_THEME_SLUGS)[number]
 export type LightThemeSlug = (typeof LIGHT_THEME_SLUGS)[number]

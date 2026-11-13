@@ -44,7 +44,9 @@ describe("Function Viewer Alpha's settings menu", () => {
 
     await screen.getByRole("button", { name: "Settings" }).click()
     const shown = screen.getByRole("menuitemradio", { checked: true })
-    const sameScheme = toElement(shown).textContent?.includes("Clean Teal") ? "Sage Editorial" : "Tron Cyan"
+    const sameScheme = toElement(shown).textContent?.includes("Educational Warm")
+      ? "Sage Editorial"
+      : "Tron Cyan"
 
     await screen.getByRole("menuitemradio", { name: sameScheme }).click()
     expect(getDefaultStore().get(selectedLightDarkAtom)).toBe("system")
