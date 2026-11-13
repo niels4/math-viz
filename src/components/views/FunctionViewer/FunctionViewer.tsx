@@ -106,8 +106,12 @@ export const FunctionViewer = () => {
         <LandscapeHint />
         <TopBar />
       </div>
-      <SideBar />
-      <Plot />
+      <div className={style.sidebar_wrapper}>
+        <SideBar />
+      </div>
+      <div className={style.plane_wrapper}>
+        <Plot />
+      </div>
       <HelpOverlay />
     </Page>
   )
