@@ -12,7 +12,6 @@ import { usePlotCurves } from "../CartesianPlane/hooks/usePlotCurves"
 import { baseFunctions, unitX } from "./baseFunctions"
 import style from "./FunctionViewer.module.css"
 import { HelpOverlay } from "./Help/HelpOverlay"
-import { LandscapeHint } from "./LandscapeHint"
 import { aParam, bParam, funcParam, hParam, kParam, pParam } from "./queryParams"
 import { formatNumber, quantize } from "./SideBar/PointsSection/format"
 import { SideBar } from "./SideBar/SideBar"
@@ -103,7 +102,6 @@ export const FunctionViewer = () => {
   return (
     <Page>
       <div className={style.header}>
-        <LandscapeHint />
         <TopBar />
       </div>
       <div className={style.sidebar_wrapper}>
