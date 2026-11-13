@@ -34,10 +34,19 @@ export const drawScaleLegend = (
   const windowTop = height - scaleWindowBottom - scaleWindowHeight
   const middleY = windowTop + scaleWindowHeight / 2
 
+  const [, shadowColor = "transparent", shadowY = "0", shadowBlur = "0"] =
+    /^(.*) \S+ (\S+)px (\S+)px \S+$/.exec(theme.shadowCard) ?? []
+  const dpr = ctx.getTransform().a
+
   ctx.fillStyle = theme.background
   ctx.beginPath()
   ctx.roundRect(windowLeft, windowTop, scaleWindowWidth, scaleWindowHeight, scaleWindowRadius)
+  ctx.save()
+  ctx.shadowColor = shadowColor
+  ctx.shadowOffsetY = Number(shadowY) * dpr
+  ctx.shadowBlur = Number(shadowBlur) * dpr
   ctx.fill()
+  ctx.restore()
   ctx.stroke()
 
   ctx.lineWidth = 2

@@ -2,6 +2,7 @@ import { atom, getDefaultStore, useAtomValue, useSetAtom } from "jotai"
 import { atomWithStorage, createJSONStorage } from "jotai/utils"
 import { useCallback, useMemo } from "react"
 
+import { style_vars } from "#src/style/style_vars.module.css"
 import arcticTheme from "#src/style/themes/mathviz_arctic_ice.module.css"
 import tealTheme from "#src/style/themes/mathviz_clean_teal.module.css"
 import warmTheme from "#src/style/themes/mathviz_educational_warm.module.css"
@@ -146,6 +147,7 @@ export type ThemeVars = {
   ordinal10: string
   ordinal11: string
   ordinal12: string
+  shadowCard: string
 }
 
 const themeColorMapping: Record<string, keyof ThemeVars> = {
@@ -181,7 +183,7 @@ export const themeColorVar = (key: keyof ThemeVars): string => {
 const readVarsForClass = (className: string): ThemeVars => {
   const colors: Partial<ThemeVars> = {}
   const el = document.createElement("div")
-  el.className = className
+  el.className = `${className} ${style_vars}`
   el.setAttribute("aria-hidden", "true")
   el.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;"
   document.body.appendChild(el)
@@ -190,6 +192,8 @@ const readVarsForClass = (className: string): ThemeVars => {
     el.style.color = `var(${cssVar})`
     colors[outKey] = cs.color
   }
+  el.style.boxShadow = "var(--shadow-card)"
+  colors.shadowCard = cs.boxShadow
   el.remove()
   return colors as ThemeVars
 }

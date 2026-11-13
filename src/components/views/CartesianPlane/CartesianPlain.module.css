@@ -91,6 +91,7 @@
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
   cursor: pointer;
   pointer-events: auto;
 
