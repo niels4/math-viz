@@ -217,6 +217,7 @@ export const ScrubValue = ({ id, param }: { id: string; param: TransformParam })
           ref={fieldRef}
           id={id}
           type="text"
+          inputMode="decimal"
           className={style.field}
           value={draft ?? shown(value, mode === "fine")}
           onChange={(e) => setDraft(e.target.value)}

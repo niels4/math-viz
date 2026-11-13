@@ -56,6 +56,12 @@ describe("a transform row's box", () => {
     expect(box).toHaveValue("2.50")
   })
 
+  it("asks a phone for its number keypad", async () => {
+    const screen = await render(<TransformRow name="y scale" param="a" />)
+
+    await expect.element(screen.getByLabelText("y scale")).toHaveAttribute("inputmode", "decimal")
+  })
+
   it("puts the old value back when a scale of 0 is typed", async () => {
     await updateLocationHash("#?a=2")
     const screen = await render(<TransformRow name="y scale" param="a" />)
