@@ -33,15 +33,17 @@ export const HelpButton = () => {
   }, [shown, setShown])
 
   return (
-    <button
-      ref={button}
-      type="button"
-      className={cn(actionsStyle.round_button, actionsStyle.help_button)}
-      aria-pressed={shown}
-      onClick={() => setShown(!shown)}
-    >
-      <QuestionIcon />
-      Show Help
-    </button>
+    <div className={actionsStyle.help_slot}>
+      <button
+        ref={button}
+        type="button"
+        className={cn(actionsStyle.round_button, actionsStyle.help_button)}
+        aria-pressed={shown}
+        onClick={() => setShown(!shown)}
+      >
+        <QuestionIcon />
+        Show Help
+      </button>
+    </div>
   )
 }

@@ -64,11 +64,23 @@ describe("the Show Help button", () => {
     expect(document.body.textContent).not.toContain("Pick a function")
   })
 
-  it.runIf(isBrowser())("is left out of the top bar in a phone-wide window", async () => {
-    await windowSize(390, 844)
-    const screen = await render(<FunctionViewer />)
+  it.runIf(isBrowser())(
+    "shrinks to its icon when the window gets too narrow for its label beside the title",
+    async () => {
+      const screen = await render(<FunctionViewer />)
+      const button = toElement(screen.getByRole("button", { name: "Show Help" }))
+      const subtitle = toElement(screen.getByText("Functions · Transformations"))
+      const buttonWidth = () => button.getBoundingClientRect().width
+      const subtitleCutOff = () => subtitle.scrollWidth - subtitle.clientWidth
+      await expect.poll(buttonWidth).toBeGreaterThan(40)
 
-    await expect.element(screen.getByRole("button", { name: "Settings" })).toBeVisible()
-    await expect.element(screen.getByText("Show Help")).not.toBeVisible()
-  })
+      await windowSize(500, 900)
+      await expect.poll(buttonWidth).toBe(40)
+      expect(subtitleCutOff()).toBe(0)
+
+      await windowSize(400, 900)
+      await expect.poll(subtitleCutOff).toBeGreaterThan(0)
+      expect(buttonWidth()).toBe(40)
+    },
+  )
 })

@@ -1,15 +1,17 @@
 .actions {
-  margin-left: auto;
+  flex: 1;
   display: flex;
+  justify-content: flex-end;
   gap: var(--space-inset);
+  --button-size: 40px;
 }
 
 .round_button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: var(--button-size);
+  height: var(--button-size);
   color: var(--foreground);
   background: var(--secondary);
   border: 1px solid var(--border);
@@ -36,6 +38,14 @@
   }
 }
 
+.help_slot {
+  flex: 1;
+  display: flex;
+  justify-content: flex-end;
+  min-width: var(--button-size);
+  container-type: inline-size;
+}
+
 .help_button {
   width: auto;
   gap: var(--space-inline);
@@ -44,8 +54,11 @@
   white-space: nowrap;
   border-radius: var(--radius-pill);
 
-  @media (width < 680px) {
-    display: none;
+  @container (width < 130px) {
+    width: var(--button-size);
+    gap: 0;
+    padding: 0;
+    font-size: 0;
   }
 
   &[aria-pressed="true"] {

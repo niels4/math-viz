@@ -14,10 +14,6 @@
     background: var(--background-muted);
     --top-bar: var(--card);
   }
-
-  @media (max-width: 960px) {
-    grid-template-columns: 320px minmax(0, 1fr);
-  }
 }
 
 .header {

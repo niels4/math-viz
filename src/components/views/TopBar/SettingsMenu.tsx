@@ -1,6 +1,6 @@
 import cn from "classnames"
 import { useAtom, useAtomValue } from "jotai"
-import { useEffect, useId } from "react"
+import { useEffect, useId, useSyncExternalStore } from "react"
 
 import { GearIcon } from "#src/components/icons/icons.tsx"
 import {
@@ -16,7 +16,7 @@ import {
 import { slugToLabel } from "#src/util/format.ts"
 import { withViewTransition } from "#src/util/viewTransition.ts"
 
-import { CheckIcon, DarkIcon, LightIcon, SystemIcon } from "./icons"
+import { CheckIcon, DarkIcon, FullscreenIcon, LightIcon, SystemIcon } from "./icons"
 import style from "./SettingsMenu.module.css"
 import actionsStyle from "./TopBarActions.module.css"
 
@@ -36,6 +36,30 @@ const getLightDarkSelectionMessage = (
   return `Always ${lightDark}.`
 }
 
+const subscribeToFullscreen = (onChange: () => void) => {
+  document.addEventListener("fullscreenchange", onChange)
+  return () => document.removeEventListener("fullscreenchange", onChange)
+}
+
+const FullscreenButton = () => {
+  const isFullscreen = useSyncExternalStore(subscribeToFullscreen, () => document.fullscreenElement !== null)
+  if (!document.fullscreenEnabled) {
+    return null
+  }
+  return (
+    <button
+      type="button"
+      className={style.fullscreen_button}
+      onClick={() =>
+        void (isFullscreen ? document.exitFullscreen() : document.documentElement.requestFullscreen())
+      }
+    >
+      <FullscreenIcon />
+      {isFullscreen ? "Exit full screen" : "Enter full screen"}
+    </button>
+  )
+}
+
 type LightDarkSelectorProps = {
   value: LightDarkOptionSlug
   setValue: (value: LightDarkOptionSlug) => void
@@ -44,6 +68,8 @@ const LightDarkSelector = ({ value, setValue }: LightDarkSelectorProps) => {
   return (
     <fieldset className={style.light_dark_selector}>
       <legend className={style.light_dark_title}>Appearance</legend>
+
+      <FullscreenButton />
 
       <div className={style.light_dark_buttons}>
         {Object.entries(lightDarkOptions).map(([key, Icon]) => {
