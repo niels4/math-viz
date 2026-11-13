@@ -64,28 +64,6 @@
   padding: 0;
 }
 
-.fullscreen_button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-inline);
-  height: 36px;
-  font: var(--weight-strong) var(--text-control) var(--font-sans);
-  color: inherit;
-  background: none;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  cursor: pointer;
-
-  &:hover {
-    background: var(--secondary);
-  }
-
-  &:active {
-    background: color-mix(in oklch, var(--primary) 26%, transparent);
-  }
-}
-
 .light_dark_title {
   padding: 0 var(--space-inset);
   font-size: var(--text-label);
