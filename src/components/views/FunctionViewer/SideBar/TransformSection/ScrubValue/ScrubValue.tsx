@@ -1,5 +1,6 @@
 import { useAtom, useAtomValue } from "jotai"
 import { useEffect, useEffectEvent, useRef, useState, type PointerEvent } from "react"
+import { createPortal } from "react-dom"
 
 import { useQueryParam } from "#src/components/router/queryParamAtom.ts"
 import { ArrowKey, Key, Tip } from "#src/components/ui/Tip.tsx"
@@ -14,7 +15,7 @@ import style from "./ScrubValue.module.css"
 const DRAG_THRESHOLD = 3
 
 const REST_MS = 400
-const tipWords = (defaultValue: number) =>
+const hoverTipWords = (defaultValue: number) =>
   `Drag sideways · Shift for fine · double-click: back to ${defaultValue}`.split(" ")
 
 type Press = {
@@ -242,28 +243,37 @@ export const ScrubValue = ({ id, param }: { id: string; param: TransformParam })
           }}
         />
         <Chevron dir="right" />
-        {typingFrom !== null ? (
-          <Tip className={style.tip}>
-            <Key>Enter</Key>
-            <span>apply ·</span>
-            <Key>Esc</Key>
-            <span>cancel ·</span>
-            <ArrowKey dir="up" />
-            <ArrowKey dir="down" />
-            <span>nudge 0.1</span>
-          </Tip>
-        ) : (
-          resting && (
-            <Tip className={style.tip}>
-              {tipWords(urlParam.defaultValue).map((word, i) => (
-                <span key={i}>{word}</span>
-              ))}
-            </Tip>
-          )
-        )}
+        {typingFrom !== null
+          ? createPortal(<ActiveToolTip id={id} />, document.body)
+          : resting &&
+            createPortal(<HoverToolTip defaultValue={urlParam.defaultValue} id={id} />, document.body)}
       </div>
       {mode !== null && <Ruler value={value} isScale={isScale} mode={mode} />}
     </>
+  )
+}
+
+const ActiveToolTip = ({ id }: { id: string }) => {
+  return (
+    <Tip className={style.tip} style={{ positionAnchor: `--${id}` }}>
+      <Key>Enter</Key>
+      <span>apply ·</span>
+      <Key>Esc</Key>
+      <span>cancel ·</span>
+      <ArrowKey dir="up" />
+      <ArrowKey dir="down" />
+      <span>nudge 0.1</span>
+    </Tip>
+  )
+}
+
+const HoverToolTip = ({ defaultValue, id }: { defaultValue: number; id: string }) => {
+  return (
+    <Tip className={style.tip} style={{ positionAnchor: `--${id}` }}>
+      {hoverTipWords(defaultValue).map((word, i) => (
+        <span key={i}>{word}</span>
+      ))}
+    </Tip>
   )
 }
 

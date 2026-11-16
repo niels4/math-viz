@@ -80,8 +80,9 @@
 }
 
 .tip {
-  position: absolute;
-  top: calc(100% + 11px);
-  right: -1px;
-  z-index: 1;
+  position: fixed;
+  top: anchor(bottom);
+  left: anchor(left);
+  margin-block: var(--space-text);
+  z-index: 100;
 }

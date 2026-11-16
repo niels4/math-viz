@@ -16,7 +16,7 @@ export const TransformRow = ({ name, param }: { name: string; param: TransformPa
   const setHover = useSetAtom(hoverAtom)
   const setFocus = useSetAtom(focusAtom)
   const setJumps = useSetAtom(jumpsAtom)
-  const id = useId()
+  const id = `scrub_${param}_${useId()}`
   const { changed, defaultValue, jump, reset } = useReset(param)
   const [value, setValue] = useQueryParam(transformParams[param])
   const isScale = param === "a" || param === "b"
@@ -24,6 +24,7 @@ export const TransformRow = ({ name, param }: { name: string; param: TransformPa
   return (
     <div
       className={style.row}
+      style={{ anchorName: `--${id}` }}
       data-param={param}
       data-lit={lit ? "" : undefined}
       onPointerEnter={() => setHover([param], true)}

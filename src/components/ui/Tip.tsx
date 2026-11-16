@@ -1,17 +1,19 @@
-import type { ReactNode } from "react"
+import type { CSSProperties, ReactNode } from "react"
 
 import style from "./Tip.module.css"
 
 export const Tip = ({
   className,
+  style: eleStyle,
   tone,
   children,
 }: {
   className: string
+  style?: CSSProperties
   tone?: "error" | undefined
   children: ReactNode
 }) => (
-  <div className={`${style.tip} ${className}`} data-tone={tone} aria-hidden="true">
+  <div className={`${style.tip} ${className}`} style={eleStyle} data-tone={tone} aria-hidden="true">
     {children}
   </div>
 )
