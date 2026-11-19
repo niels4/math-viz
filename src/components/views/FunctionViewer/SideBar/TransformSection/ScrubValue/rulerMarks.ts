@@ -1,3 +1,5 @@
+import { MINUS } from "#src/util/format.ts"
+
 import { SCALE_PER_PX, SHIFT_PER_PX } from "./scrub.ts"
 
 export type RulerMarks = {
@@ -9,8 +11,6 @@ export type RulerMarks = {
 
 const TICK_GAP = 3.5
 const LABEL_GAP = 38
-
-const MINUS = "−"
 
 type Tape = { at: (u: number) => number; lo: number; hi: number; pxPerUnit: number }
 

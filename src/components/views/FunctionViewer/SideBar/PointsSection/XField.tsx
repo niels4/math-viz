@@ -1,9 +1,9 @@
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type Ref } from "react"
 
 import { useQueryParam } from "#src/components/router/queryParamAtom.ts"
+import { formatNumber, parseNumber } from "#src/util/format.ts"
 
 import { pParam } from "../../queryParams.ts"
-import { formatNumber, parseNumber } from "./format.ts"
 import style from "./XField.module.css"
 
 const NUDGE = 0.01

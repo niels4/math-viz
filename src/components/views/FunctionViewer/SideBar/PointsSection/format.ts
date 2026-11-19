@@ -1,30 +1,11 @@
-import type { VisibleRange } from "../../../CartesianPlane/state.ts"
+import { formatNumber } from "#src/util/format.ts"
 
-const MINUS = "−"
+import type { VisibleRange } from "../../../CartesianPlane/state.ts"
 
 export const QUANTUM = 0.01
 
 export const quantize = (v: number) =>
   Number((Math.sign(v) * Math.round(Math.abs(v) / QUANTUM) * QUANTUM).toPrecision(12)) || 0
-
-export const formatNumber = (v: number): string => {
-  const digits = Math.abs(v).toFixed(2)
-  return v < 0 && digits !== "0.00" ? MINUS + digits : digits
-}
-
-export const formatChange = (v: number): string => {
-  const text = formatNumber(v)
-  return v > 0 && text !== "0.00" ? `+${text}` : text
-}
-
-export const parseNumber = (text: string): number | null => {
-  const s = text.trim().replaceAll(MINUS, "-")
-  if (!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s)) {
-    return null
-  }
-  const n = Number(s)
-  return Number.isFinite(n) ? n : null
-}
 
 const SCIENTIFIC_FROM = 1e5
 

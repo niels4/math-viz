@@ -3,17 +3,14 @@ import { useRef, type ReactNode } from "react"
 
 import { useFitWidth } from "#src/components/hooks/useFitWidth.ts"
 import { useQueryParam } from "#src/components/router/queryParamAtom.ts"
+import { formatNumber, MINUS } from "#src/util/format.ts"
 
 import { aParam, bParam, funcParam, hParam, kParam, type FunctionSlug } from "../../queryParams"
 import { highlightAtoms, hoverAtom, type TransformParam } from "../../state"
 import style from "./FunctionReadout.module.css"
 
-const MINUS = "−"
-
-const formatValue = (v: number): string => v.toFixed(2).replace("-", MINUS)
-
 const signed = (v: number, positive: string, negative: string): string =>
-  `${v >= 0 ? positive : negative} ${formatValue(Math.abs(v))}`
+  `${v >= 0 ? positive : negative} ${formatNumber(Math.abs(v))}`
 
 const Term = ({ param, children }: { param: TransformParam; children: ReactNode }) => {
   const lit = useAtomValue(highlightAtoms[param])
@@ -146,8 +143,8 @@ export const FunctionReadout = () => {
   useFitWidth(rowRef, lineRef)
 
   const values: Terms = {
-    a: a === 1 ? null : <Term param="a">{formatValue(a)}</Term>,
-    b: b === 1 ? null : <Term param="b">{formatValue(b)}</Term>,
+    a: a === 1 ? null : <Term param="a">{formatNumber(a)}</Term>,
+    b: b === 1 ? null : <Term param="b">{formatNumber(b)}</Term>,
     h: h === 0 ? null : <Term param="h">{signed(h, MINUS, "+")}</Term>,
     k: k === 0 ? null : <Term param="k">{signed(k, "+", MINUS)}</Term>,
   }

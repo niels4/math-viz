@@ -1,6 +1,8 @@
 import type { CSSProperties, ReactNode } from "react"
 
-import { formatNumber, numberParts, type ReadoutSlots } from "./format"
+import { formatNumber } from "#src/util/format.ts"
+
+import { numberParts, type ReadoutSlots } from "./format"
 import style from "./PointReadout.module.css"
 
 const NO_NUMBER = "–"

@@ -4,6 +4,7 @@ import { useAtom, useAtomValue } from "jotai"
 
 import { useQueryParam } from "#src/components/router/queryParamAtom.ts"
 import { useAppTheme, type ThemeSlug, type ThemeVars } from "#src/state/useAppTheme.ts"
+import { formatNumber } from "#src/util/format.ts"
 
 import type { PlotLabel, PlotPoint } from "../CartesianPlane/draw/drawCartesianPlane"
 
@@ -13,7 +14,7 @@ import { baseFunctions, unitX } from "./baseFunctions"
 import style from "./FunctionViewer.module.css"
 import { HelpOverlay } from "./Help/HelpOverlay"
 import { aParam, bParam, funcParam, hParam, kParam, pParam } from "./queryParams"
-import { formatNumber, quantize } from "./SideBar/PointsSection/format"
+import { quantize } from "./SideBar/PointsSection/format"
 import { SideBar } from "./SideBar/SideBar"
 import { litAtom, pDraggingAtom, qXAtom } from "./state"
 import { TopBar } from "./TopBar"

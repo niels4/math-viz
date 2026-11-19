@@ -1,8 +1,10 @@
 import type { ReactNode } from "react"
 
+import { MINUS } from "#src/util/format.ts"
+
 import type { PlotFunc } from "./CartesianPlane/types.ts"
 
-import { fmt, isBareInput, MINUS } from "./describeFormula.ts"
+import { fmt, isBareInput } from "./describeFormula.ts"
 import style from "./FunctionViewer.module.css"
 
 export type FormulaKind = "x" | "x2" | "x3" | "sin"

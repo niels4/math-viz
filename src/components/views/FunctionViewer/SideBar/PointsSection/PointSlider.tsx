@@ -12,12 +12,13 @@ import {
 
 import { useResizeObserver } from "#src/components/hooks/useResizeObserver.ts"
 import { useQueryParam } from "#src/components/router/queryParamAtom.ts"
+import { formatNumber } from "#src/util/format.ts"
 import { selectNothingUntilRelease } from "#src/util/pointer/selectNothing.ts"
 
 import { visibleRangeAtom } from "../../../CartesianPlane/state.ts"
 import { pParam } from "../../queryParams.ts"
 import { pDraggingAtom } from "../../state.ts"
-import { formatNumber, QUANTUM, quantize } from "./format.ts"
+import { QUANTUM, quantize } from "./format.ts"
 import { PointMark } from "./PointMark.tsx"
 import style from "./PointSlider.module.css"
 

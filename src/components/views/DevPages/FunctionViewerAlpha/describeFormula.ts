@@ -1,12 +1,11 @@
+import { MINUS } from "#src/util/format.ts"
+
 import type { PlotFunc } from "./CartesianPlane/types.ts"
 import type { FormulaKind } from "./FunctionFormula.tsx"
 
 // Display numbers cap at 3 decimal places with trailing zeros stripped:
 // 1 -> "1", 2.5 -> "2.5", 0.30000000000000004 -> "0.3".
 export const fmt = (n: number): string => String(Number(n.toFixed(3)))
-
-// Mathematical minus (U+2212), not the hyphen-minus on keyboards.
-export const MINUS = "−"
 
 export const isBareInput = (p: PlotFunc): boolean => p.xScale === 1 && p.xOffset === 0
 
