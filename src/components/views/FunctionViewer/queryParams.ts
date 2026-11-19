@@ -1,4 +1,5 @@
 import { queryParamAtom, type QueryParamDef } from "#src/components/router/queryParamAtom.ts"
+import { parseNumber } from "#src/util/format.ts"
 
 import type { TransformParam } from "./state"
 
@@ -17,11 +18,8 @@ export const funcParam = queryParamAtom<FunctionSlug>("func", {
 const numberParam = (key: string, defaultValue: number, isScale: boolean) =>
   queryParamAtom<number>(key, {
     parse: (raw) => {
-      if (raw == null) {
-        return undefined
-      }
-      const n = Number(raw)
-      return Number.isFinite(n) && !(isScale && n === 0) ? n : undefined
+      const n = raw == null ? null : parseNumber(raw)
+      return n !== null && !(isScale && n === 0) ? n : undefined
     },
     serialize: (v) => String(Number(v.toFixed(3))),
     defaultValue,

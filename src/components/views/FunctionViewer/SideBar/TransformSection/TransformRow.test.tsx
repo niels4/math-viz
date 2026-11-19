@@ -134,7 +134,7 @@ describe("a transform row's flip button", () => {
     expect(flip).toHaveAttribute("aria-pressed", "false")
 
     act(() => flip.dispatchEvent(new MouseEvent("click", { bubbles: true })))
-    expect(box).toHaveValue("-2.00")
+    expect(box).toHaveValue("−2.00")
     expect(flip).toHaveAttribute("aria-pressed", "true")
     await expect.poll(() => urlValue("a")).toBe("-2")
 
@@ -152,7 +152,7 @@ describe("a transform row's flip button", () => {
     expect(row.hasAttribute("data-lit")).toBe(false)
 
     await screen.getByRole("button", { name: "Flip upside down" }).click()
-    await expect.element(box).toHaveValue("-1.00")
+    await expect.element(box).toHaveValue("−1.00")
     expect(row.hasAttribute("data-lit")).toBe(true)
 
     await unhover(row)

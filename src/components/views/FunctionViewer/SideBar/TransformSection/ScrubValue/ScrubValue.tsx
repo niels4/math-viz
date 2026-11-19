@@ -4,19 +4,20 @@ import { createPortal } from "react-dom"
 
 import { useQueryParam } from "#src/components/router/queryParamAtom.ts"
 import { ArrowKey, Key, Tip } from "#src/components/ui/Tip.tsx"
+import { formatNumber } from "#src/util/format.ts"
 import { selectNothingUntilRelease } from "#src/util/pointer/selectNothing.ts"
 
 import { transformParams } from "../../../queryParams.ts"
 import { highlightAtoms, scrubModeAtoms, type TransformParam } from "../../../state.ts"
 import { Ruler } from "./Ruler.tsx"
-import { nudged, scrubbed, scrubMode, shown, wheelDx, type ScrubMode } from "./scrub.ts"
+import { nudged, scrubbed, scrubMode, wheelDx, type ScrubMode } from "./scrub.ts"
 import style from "./ScrubValue.module.css"
 
 const DRAG_THRESHOLD = 3
 
 const REST_MS = 400
 const hoverTipWords = (defaultValue: number) =>
-  `Drag sideways · Shift for fine · double-click: back to ${defaultValue}`.split(" ")
+  `Drag sideways · double-click: back to ${defaultValue}`.split(" ")
 
 type Press = {
   pointerId: number
@@ -218,7 +219,7 @@ export const ScrubValue = ({ id, param }: { id: string; param: TransformParam })
           type="text"
           inputMode="decimal"
           className={style.field}
-          value={draft ?? shown(value, mode === "fine")}
+          value={draft ?? formatNumber(value)}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter") {

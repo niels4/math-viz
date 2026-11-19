@@ -38,7 +38,7 @@ describe("the transform card", () => {
     const screen = await render(<SideBar />)
 
     await expect.element(screen.getByLabelText("y scale")).toHaveValue("2.00")
-    await expect.element(screen.getByLabelText("y shift")).toHaveValue("-1.00")
+    await expect.element(screen.getByLabelText("y shift")).toHaveValue("−1.00")
     await expect.element(screen.getByLabelText("x scale")).toHaveValue("0.50")
     await expect.element(screen.getByLabelText("x shift")).toHaveValue("3.00")
   })

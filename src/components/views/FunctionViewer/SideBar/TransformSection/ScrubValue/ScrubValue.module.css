@@ -41,10 +41,6 @@
     background: var(--row-tint);
   }
 
-  &[data-mode="fine"] {
-    --box-stroke: var(--accent);
-  }
-
   &[data-mode="snap"] {
     --box-stroke: var(--warning);
   }

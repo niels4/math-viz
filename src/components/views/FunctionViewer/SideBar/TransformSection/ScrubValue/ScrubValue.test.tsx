@@ -77,6 +77,27 @@ const renderBox = async (param: "a" | "k") => {
   return { field, box }
 }
 
+describe("the number in the value box", () => {
+  it("shows two decimals and a true minus, like the other readouts", async () => {
+    await updateLocationHash("#?k=-1.234")
+    const { field } = await renderBox("k")
+    await expect.element(field).toHaveValue("−1.23")
+  })
+
+  it("takes typed text back with the true minus it shows", async () => {
+    await updateLocationHash("#?a=-0.5")
+    const { field, box } = await renderBox("a")
+    await expect.element(field).toHaveValue("−0.50")
+
+    down(box, 100)
+    up(box, 100)
+    type(field, "−0.75")
+    press(field, "Enter")
+    expect(field).toHaveValue("−0.75")
+    await expect.poll(() => urlValue("a")).toBe("-0.75")
+  })
+})
+
 describe("dragging the value box", () => {
   it("moves a shift 0.02 per px and writes the URL on letting go", async () => {
     const { field, box } = await renderBox("k")
@@ -112,24 +133,18 @@ describe("dragging the value box", () => {
     await expect.poll(() => urlValue("a")).toBe("0.01")
   })
 
-  it("moves a tenth as fast with Shift, to a third decimal, and holds still when Shift is let go", async () => {
+  it("keeps the same pace and two decimals with Shift held", async () => {
     const { field, box } = await renderBox("k")
     await expect.element(field).toHaveValue("0.00")
 
     down(box, 100, { shiftKey: true })
     move(box, 130, { shiftKey: true })
-    expect(field).toHaveValue("0.060")
+    expect(field).toHaveValue("0.60")
 
     move(box, 133, { shiftKey: true })
-    expect(field).toHaveValue("0.066")
-
-    modifier("keyup", "Shift", {})
-    expect(field).toHaveValue("0.066")
-
-    move(box, 143)
-    expect(field).toHaveValue("0.27")
-    up(box, 143)
-    await expect.poll(() => urlValue("k")).toBe("0.27")
+    expect(field).toHaveValue("0.66")
+    up(box, 133, { shiftKey: true })
+    await expect.poll(() => urlValue("k")).toBe("0.66")
   })
 
   it("snaps a shift to a whole number as soon as Ctrl is pressed", async () => {
@@ -246,17 +261,17 @@ describe("arrow keys in the value box", () => {
   it("nudge a scale's size and stop it at 0.01", async () => {
     await updateLocationHash("#?a=-0.05")
     const { field } = await renderBox("a")
-    await expect.element(field).toHaveValue("-0.05")
+    await expect.element(field).toHaveValue("−0.05")
 
     act(() => field.focus())
     press(field, "ArrowDown", { shiftKey: true })
-    expect(field).toHaveValue("-0.04")
+    expect(field).toHaveValue("−0.04")
 
     press(field, "ArrowDown")
-    expect(field).toHaveValue("-0.01")
+    expect(field).toHaveValue("−0.01")
 
     press(field, "ArrowUp", { shiftKey: true })
-    expect(field).toHaveValue("-0.02")
+    expect(field).toHaveValue("−0.02")
   })
 })
 
@@ -343,7 +358,7 @@ describe("the tip on the value box", () => {
     act(() => vi.advanceTimersByTime(399))
     expect(tip()).toBe("")
     act(() => vi.advanceTimersByTime(1))
-    expect(tip()).toBe("Drag sideways · Shift for fine · double-click: back to 0")
+    expect(tip()).toBe("Drag sideways · double-click: back to 0")
 
     down(box, 100)
     expect(tip()).toBe("")

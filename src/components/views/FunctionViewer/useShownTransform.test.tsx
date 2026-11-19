@@ -82,7 +82,7 @@ describe("the plane during a flip", () => {
     await expect.element(plane).toHaveTextContent("a 2.00")
 
     click(flip)
-    expect(box).toHaveValue("-2.00")
+    expect(box).toHaveValue("−2.00")
     expect(plane).toHaveTextContent("a 2.00")
 
     runFrames(6)
