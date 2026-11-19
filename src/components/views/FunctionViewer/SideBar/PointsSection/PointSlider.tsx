@@ -86,14 +86,13 @@ export const PointSlider = ({
     stop()
   })
   useEffect(() => {
-    const release = () => onWindowRelease()
-    window.addEventListener("pointerup", release)
-    window.addEventListener("pointercancel", release)
-    window.addEventListener("blur", release)
+    window.addEventListener("pointerup", onWindowRelease)
+    window.addEventListener("pointercancel", onWindowRelease)
+    window.addEventListener("blur", onWindowRelease)
     return () => {
-      window.removeEventListener("pointerup", release)
-      window.removeEventListener("pointercancel", release)
-      window.removeEventListener("blur", release)
+      window.removeEventListener("pointerup", onWindowRelease)
+      window.removeEventListener("pointercancel", onWindowRelease)
+      window.removeEventListener("blur", onWindowRelease)
     }
   }, [])
 
