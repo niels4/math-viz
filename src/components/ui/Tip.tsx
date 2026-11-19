@@ -13,7 +13,13 @@ export const Tip = ({
   tone?: "error" | undefined
   children: ReactNode
 }) => (
-  <div className={`${style.tip} ${className}`} style={eleStyle} data-tone={tone} aria-hidden="true">
+  <div
+    className={`${style.tip} ${className}`}
+    style={eleStyle}
+    data-tone={tone}
+    role="tooltip"
+    aria-hidden="true"
+  >
     {children}
   </div>
 )

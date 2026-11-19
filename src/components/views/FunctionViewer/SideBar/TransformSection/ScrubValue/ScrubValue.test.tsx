@@ -60,8 +60,8 @@ const doubleClick = (target: HTMLElement) =>
 const point = (box: HTMLElement, type: "pointerover" | "pointerout") =>
   act(() => box.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: "mouse" })))
 
-const tip = (box: HTMLElement) =>
-  [...box.querySelectorAll("span, kbd")]
+const tip = () =>
+  [...document.querySelectorAll("body > [role=tooltip] > :is(span, kbd)")]
     .map((item) => item.textContent)
     .filter((text) => text !== "")
     .join(" ")
@@ -331,27 +331,27 @@ describe("the tip on the value box", () => {
     const { field, box } = await renderBox("k")
     await expect.element(field).toHaveValue("0.00")
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] })
-    expect(tip(box)).toBe("")
+    expect(tip()).toBe("")
 
     point(box, "pointerover")
     act(() => vi.advanceTimersByTime(300))
     point(box, "pointerout")
     act(() => vi.advanceTimersByTime(300))
-    expect(tip(box)).toBe("")
+    expect(tip()).toBe("")
 
     point(box, "pointerover")
     act(() => vi.advanceTimersByTime(399))
-    expect(tip(box)).toBe("")
+    expect(tip()).toBe("")
     act(() => vi.advanceTimersByTime(1))
-    expect(tip(box)).toBe("Drag sideways · Shift for fine · double-click: back to 0")
+    expect(tip()).toBe("Drag sideways · Shift for fine · double-click: back to 0")
 
     down(box, 100)
-    expect(tip(box)).toBe("")
+    expect(tip()).toBe("")
     up(box, 100)
     expect(document.activeElement).toBe(field)
-    expect(tip(box)).toBe("Enter apply · Esc cancel · nudge 0.1")
+    expect(tip()).toBe("Enter apply · Esc cancel · nudge 0.1")
 
     press(field, "Escape")
-    expect(tip(box)).toBe("")
+    expect(tip()).toBe("")
   })
 })
