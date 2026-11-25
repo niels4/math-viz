@@ -5,7 +5,9 @@ import { useResizeObserver } from "#src/components/hooks/useResizeObserver.ts"
 import style from "./FunctionViewer.module.css"
 import { HelpOverlay } from "./Help/HelpOverlay"
 import { Plot } from "./Plot"
-import { SideBar } from "./SideBar/SideBar"
+import { FunctionSelector } from "./sections/FunctionSelector/FunctionSelector"
+import { PointsSection } from "./sections/PointsSection/PointsSection"
+import { TransformSection } from "./sections/TransformSection/TransformSection"
 import { TopBar } from "./TopBar"
 
 export const FunctionViewer = () => {
@@ -23,7 +25,11 @@ export const FunctionViewer = () => {
         <TopBar />
       </div>
       <div className={style.sidebar_wrapper}>
-        <SideBar />
+        <div className={style.sidebar}>
+          <FunctionSelector />
+          <TransformSection />
+          <PointsSection />
+        </div>
       </div>
       <div className={style.plane_wrapper}>
         <Plot />

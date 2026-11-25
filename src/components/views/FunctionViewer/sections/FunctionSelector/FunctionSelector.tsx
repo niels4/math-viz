@@ -4,7 +4,7 @@ import { useQueryParam } from "#src/components/router/queryParamAtom.ts"
 
 import { funcParam } from "../../queryParams"
 import { type FunctionSlug } from "../../queryParams"
-import sidebarStyle from "../SideBar.module.css"
+import sectionStyle from "../section.module.css"
 import { FunctionReadout } from "./FunctionReadout"
 import style from "./FunctionSelector.module.css"
 
@@ -31,8 +31,8 @@ export const FunctionSelector = () => {
   const [func, setFunc] = useQueryParam(funcParam)
 
   return (
-    <div className={sidebarStyle.section}>
-      <legend className={sidebarStyle.section_title}>Function</legend>
+    <div className={sectionStyle.section}>
+      <legend className={sectionStyle.section_title}>Function</legend>
       <FunctionReadout />
       <fieldset className={style.function_selector}>
         <div className={style.function_buttons}>

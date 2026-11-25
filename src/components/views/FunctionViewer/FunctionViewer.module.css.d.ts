@@ -5,6 +5,7 @@ declare const styles: {
   readonly "header": string;
   readonly "page": string;
   readonly "plane_wrapper": string;
+  readonly "sidebar": string;
   readonly "sidebar_wrapper": string;
 };
 export = styles;

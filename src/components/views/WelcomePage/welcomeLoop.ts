@@ -6,7 +6,7 @@ import {
   SCALE_PER_PX,
   SHIFT_PER_PX,
   scrubbed,
-} from "../FunctionViewer/SideBar/TransformSection/ScrubValue/scrub"
+} from "../FunctionViewer/sections/TransformSection/ScrubValue/scrub"
 
 export type LoopState = { func: FunctionSlug } & Transform
 

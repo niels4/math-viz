@@ -1,13 +1,3 @@
-.sidebar {
-  height: 100%;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-inset);
-  --point-p: var(--ordinal-05);
-  --point-q: var(--ordinal-02);
-}
-
 .section {
   padding: var(--space-inset) var(--space-inset) var(--space-section);
   background: var(--section);

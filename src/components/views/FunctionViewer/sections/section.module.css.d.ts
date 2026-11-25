@@ -4,6 +4,5 @@
 declare const styles: {
   readonly "section": string;
   readonly "section_title": string;
-  readonly "sidebar": string;
 };
 export = styles;

@@ -6,7 +6,7 @@ import { useQueryParam } from "#src/components/router/queryParamAtom.ts"
 import type { PlotHandleMouseHandlers } from "../CartesianPlane/draw/drawCartesianPlane"
 
 import { pParam } from "./queryParams"
-import { quantize } from "./SideBar/PointsSection/format"
+import { quantize } from "./sections/PointsSection/format"
 import { pDraggingAtom } from "./state"
 
 export const usePointHandle = (): PlotHandleMouseHandlers => {

@@ -2,7 +2,7 @@ import { useSetAtom } from "jotai"
 import { useId } from "react"
 
 import { jumpsAtom } from "../../state.ts"
-import sidebarStyle from "../SideBar.module.css"
+import sectionStyle from "../section.module.css"
 import { ResetIcon } from "./ResetIcon.tsx"
 import { TransformRow } from "./TransformRow.tsx"
 import style from "./TransformSection.module.css"
@@ -14,9 +14,9 @@ export const TransformSection = () => {
   const setJumps = useSetAtom(jumpsAtom)
 
   return (
-    <section aria-labelledby={titleId} className={sidebarStyle.section}>
+    <section aria-labelledby={titleId} className={sectionStyle.section}>
       <div className={style.head}>
-        <h2 id={titleId} className={sidebarStyle.section_title}>
+        <h2 id={titleId} className={sectionStyle.section_title}>
           Transform
         </h2>
         {resets.some((r) => r.changed) && (
