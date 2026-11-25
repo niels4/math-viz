@@ -7,31 +7,6 @@
   width: 100dvw;
   height: 100dvh;
   overflow: clip;
-
-  &[data-theme="arctic-ice"] {
-    --cta: var(--warning);
-    --cta-foreground: var(--primary-foreground);
-  }
-
-  &[data-theme="tron-cyan"] {
-    --title: color-mix(in srgb, var(--primary) 65%, transparent);
-  }
-
-  &[data-theme="clean-teal"] {
-    --title: color-mix(in srgb, var(--primary) 85%, transparent);
-    --cta: var(--warning);
-    --cta-foreground: var(--primary-foreground);
-  }
-
-  &[data-theme="educational-warm"] {
-    --title: color-mix(in srgb, var(--primary) 85%, transparent);
-    --cta: var(--warning);
-    --cta-foreground: var(--foreground);
-  }
-
-  &[data-theme="sage-editorial"] {
-    --title: color-mix(in srgb, var(--primary) 85%, transparent);
-  }
 }
 
 .frame {

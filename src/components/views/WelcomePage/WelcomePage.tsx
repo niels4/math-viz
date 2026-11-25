@@ -1,10 +1,7 @@
-import cn from "classnames"
 import { useRef, type CSSProperties } from "react"
 
 import { useDevicePixelRatio } from "#src/components/hooks/useDevicePixelRatio.ts"
 import { ArrowRightIcon } from "#src/components/icons/icons.tsx"
-import { useAppTheme } from "#src/state/useAppTheme.ts"
-import { param_colours } from "#src/style/param_colours.module.css"
 
 import { HeroPlane } from "./HeroPlane"
 import { useFitScale } from "./useFitScale"
@@ -17,7 +14,6 @@ const stackedDesign = { width: 920, height: 1500 }
 const paperStep = 50
 
 export const WelcomePage = () => {
-  const { themeSlug } = useAppTheme()
   const ref = useRef<HTMLDivElement | null>(null)
   const { fit: fitted, stacked } = useFitScale(ref, wideDesign, stackedDesign)
   const stepPixels = paperStep * useDevicePixelRatio()
@@ -26,8 +22,7 @@ export const WelcomePage = () => {
   return (
     <div
       ref={ref}
-      className={cn(style.page, param_colours)}
-      data-theme={themeSlug}
+      className={style.page}
       data-stacked={stacked || undefined}
       data-testid="root-view"
       style={{ "--fit": fit } as CSSProperties}

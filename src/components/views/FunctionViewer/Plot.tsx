@@ -1,7 +1,6 @@
 import { useAtom, useAtomValue } from "jotai"
 
 import { useQueryParam } from "#src/components/router/queryParamAtom.ts"
-import { useAppTheme, type ThemeSlug, type ThemeVars } from "#src/state/useAppTheme.ts"
 import { formatNumber } from "#src/util/format.ts"
 
 import type { PlotLabel, PlotPoint } from "../CartesianPlane/draw/drawCartesianPlane"
@@ -17,18 +16,6 @@ import { usePointHandle } from "./usePointHandle"
 import { useShownTransform } from "./useShownTransform"
 import { useTransformHandles } from "./useTransformHandles"
 
-// Matches --point-p in SideBar.module.css.
-const pointPInk = (slug: ThemeSlug): keyof ThemeVars =>
-  slug === "midnight-violet" ? "ordinal03" : "ordinal05"
-
-// Matches --point-q in SideBar.module.css.
-const pointQInks: Partial<Record<ThemeSlug, keyof ThemeVars>> = {
-  "clean-teal": "ordinal04",
-  "educational-warm": "ordinal11",
-  "arctic-ice": "ordinal03",
-}
-const pointQInk = (slug: ThemeSlug): keyof ThemeVars => pointQInks[slug] ?? "ordinal02"
-
 const pointLabel = (name: string, { x, y }: PlotPoint): PlotLabel => ({
   name,
   coords: `(${formatNumber(x)}, ${formatNumber(y)})`,
@@ -41,7 +28,6 @@ export const Plot = () => {
   const [h] = useQueryParam(hParam)
   const [k] = useQueryParam(kParam)
   const [p] = useQueryParam(pParam)
-  const { themeSlug } = useAppTheme()
   const curves = usePlotCurves(baseFunctions[func])
   const shown = useShownTransform({ a, b, h, k })
   const lit = useAtomValue(litAtom)
@@ -61,7 +47,7 @@ export const Plot = () => {
       markers={[
         {
           point: pPoint,
-          ink: pointPInk(themeSlug),
+          ink: "ordinal05",
           label: pointLabel("P", pPoint),
           dropLines: pDragging,
           handlers: pHandlers,
@@ -71,7 +57,7 @@ export const Plot = () => {
           : [
               {
                 point: qPoint,
-                ink: pointQInk(themeSlug),
+                ink: "ordinal02" as const,
                 shape: "ring" as const,
                 label: pointLabel("Q", qPoint),
                 dropLines: true,

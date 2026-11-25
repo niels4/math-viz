@@ -34,6 +34,11 @@
 
   --shadow-card: 0 6px 18px var(--shadow-color);
 
+  --param-a: var(--ordinal-03);
+  --param-k: var(--ordinal-07);
+  --param-b: var(--ordinal-06);
+  --param-h: var(--ordinal-08);
+
   --duration-fast: 160ms;
   --duration-base: 240ms;
   --duration-slow: 320ms;

@@ -7,13 +7,6 @@
   height: 100dvh;
   --top-bar: var(--background-muted);
   --grid-top-controls-display: none;
-
-  &[data-theme="clean-teal"],
-  &[data-theme="educational-warm"],
-  &[data-theme="sage-editorial"] {
-    background: var(--background-muted);
-    --top-bar: var(--card);
-  }
 }
 
 .header {
