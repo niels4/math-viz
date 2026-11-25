@@ -2,7 +2,8 @@
 // WARNING: THIS FILE IS AUTO GENERATED, PLEASE DO NOT EDIT IT MANUALLY.
 // prettier-ignore
 declare const styles: {
-  readonly "card_title": string;
+  readonly "section": string;
+  readonly "section_title": string;
   readonly "sidebar": string;
 };
 export = styles;

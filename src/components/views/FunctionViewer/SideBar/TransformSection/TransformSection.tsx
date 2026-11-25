@@ -14,9 +14,9 @@ export const TransformSection = () => {
   const setJumps = useSetAtom(jumpsAtom)
 
   return (
-    <section aria-labelledby={titleId}>
+    <section aria-labelledby={titleId} className={sidebarStyle.section}>
       <div className={style.head}>
-        <h2 id={titleId} className={sidebarStyle.card_title}>
+        <h2 id={titleId} className={sidebarStyle.section_title}>
           Transform
         </h2>
         {resets.some((r) => r.changed) && (

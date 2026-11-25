@@ -4,6 +4,8 @@ export const useResizeObserver = (ref: React.RefObject<HTMLElement | null>) => {
   const [width, setWidth] = useState(0)
   const [height, setHeight] = useState(0)
 
+  const portrait = height >= width
+
   useEffect(() => {
     const el = ref.current
     if (el === null) {
@@ -40,5 +42,6 @@ export const useResizeObserver = (ref: React.RefObject<HTMLElement | null>) => {
     ref,
     width,
     height,
+    portrait,
   }
 }
