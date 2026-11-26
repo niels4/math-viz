@@ -1,52 +1,40 @@
 .page {
-  display: grid;
   padding: var(--page-padding);
-  gap: var(--space-inset);
-  grid-template-rows: max-content minmax(0, 1fr);
-  grid-template-columns: 360px minmax(0, 1fr);
   height: 100dvh;
-  --top-bar: var(--background-muted);
-  --grid-top-controls-display: none;
+  display: grid;
+  gap: var(--space-inset);
+  grid-template-columns: 360px minmax(0, 1fr);
+  grid-template-rows: max-content max-content max-content minmax(0, 1fr);
+  grid-template-areas:
+    "header    header"
+    "function  plane"
+    "transform plane"
+    "points    plane";
 }
 
 .header {
+  grid-area: header;
   display: flex;
   flex-direction: column;
   gap: var(--space-section);
-  grid-column: 1 / -1;
 }
 
-@media (orientation: landscape) and (max-height: 790px) {
-  .page {
-    grid-template-rows: minmax(0, 1fr);
-    --grid-top-controls-display: inherit;
-  }
-
-  .header {
-    display: none;
-  }
+.function_section {
+  grid-area: function;
 }
 
-.sidebar_wrapper {
-  min-width: 0;
-  min-height: 0;
-  position: relative;
-  overflow: auto;
+.transform_section {
+  grid-area: transform;
+}
+
+.points_section {
+  grid-area: points;
 }
 
 .plane_wrapper {
+  grid-area: plane;
   min-width: 0;
   min-height: 0;
   position: relative;
   overflow: hidden;
-}
-
-.sidebar {
-  height: 100%;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-inset);
-  --point-p: var(--ordinal-05);
-  --point-q: var(--ordinal-02);
 }
