@@ -1,3 +1,4 @@
+import cn from "classnames"
 import { useEffect, useRef } from "react"
 
 import { useResizeObserver } from "#src/components/hooks/useResizeObserver.ts"
@@ -16,11 +17,11 @@ export const FunctionViewer = () => {
   const mobile = (portrait && width <= 700) || (!portrait && height < 600)
 
   useEffect(() => {
-    console.log("page layout", portrait, mobile)
-  }, [portrait, mobile])
+    console.log("page layout. portrait:", portrait, "mobile", mobile, "width:", width, "height", height)
+  }, [portrait, mobile, width, height])
 
   return (
-    <div ref={pageRef} className={style.page}>
+    <div ref={pageRef} className={cn(style.page, { [style.mobile]: mobile, [style.portrait]: portrait })}>
       <div className={style.header}>
         <TopBar />
       </div>

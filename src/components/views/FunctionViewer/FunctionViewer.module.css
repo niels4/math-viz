@@ -1,6 +1,7 @@
 .page {
   padding: var(--page-padding);
   height: 100dvh;
+  width: 100dvw;
   display: grid;
   gap: var(--space-inset);
   grid-template-columns: 360px minmax(0, 1fr);
@@ -37,4 +38,31 @@
   min-height: 0;
   position: relative;
   overflow: hidden;
+}
+
+.page.mobile {
+  grid-template-columns: 360px minmax(0, 1fr);
+  grid-template-rows: max-content max-content minmax(0, 1fr);
+  grid-template-areas:
+    "header    plane"
+    "function  plane"
+    "points    plane";
+
+  .transform_section {
+    display: none;
+  }
+}
+
+.page.mobile.portrait {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: max-content max-content minmax(0, 1fr) max-content;
+  grid-template-areas:
+    "header"
+    "function"
+    "plane"
+    "points";
+
+  .transform_section {
+    display: none;
+  }
 }
