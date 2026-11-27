@@ -23,7 +23,7 @@ export const FunctionViewer = () => {
   return (
     <div ref={pageRef} className={cn(style.page, { [style.mobile]: mobile, [style.portrait]: portrait })}>
       <div className={style.header}>
-        <TopBar />
+        <TopBar {...{ mobile, portrait }} />
       </div>
       <div className={style.function_section}>
         <FunctionSelector />

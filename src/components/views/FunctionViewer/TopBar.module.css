@@ -54,3 +54,19 @@
   text-transform: uppercase;
   color: var(--foreground-muted);
 }
+
+.top_bar.mobile {
+  border: none;
+  background: none;
+
+  .divider,
+  .heading {
+    display: none;
+  }
+}
+
+.top_bar.mobile.portrait {
+  .wordmark_text {
+    display: none;
+  }
+}

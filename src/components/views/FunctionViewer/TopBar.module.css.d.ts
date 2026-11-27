@@ -4,6 +4,8 @@
 declare const styles: {
   readonly "divider": string;
   readonly "heading": string;
+  readonly "mobile": string;
+  readonly "portrait": string;
   readonly "subtitle": string;
   readonly "title": string;
   readonly "top_bar": string;
