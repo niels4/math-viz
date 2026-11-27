@@ -1,5 +1,3 @@
-import cn from "classnames"
-
 import { Logo } from "#src/components/icons/icons.tsx"
 
 import { TopBarActions } from "../TopBar/TopBarActions"
@@ -8,12 +6,11 @@ import style from "./TopBar.module.css"
 
 export type TopBarProps = {
   mobile: boolean
-  portrait: boolean
 }
 
-export const TopBar = ({ mobile, portrait }: TopBarProps) => {
+export const TopBar = ({ mobile }: TopBarProps) => {
   return (
-    <div className={cn(style.top_bar, { [style.portrait]: portrait, [style.mobile]: mobile })}>
+    <div className={style.top_bar}>
       <a href="#" className={style.wordmark} aria-label="MathViz home">
         <Logo />
         <h2 className={style.wordmark_text}>MathViz</h2>

@@ -55,7 +55,7 @@
   color: var(--foreground-muted);
 }
 
-.top_bar.mobile {
+:global(.mobile) .top_bar {
   border: none;
   background: none;
 
@@ -65,7 +65,7 @@
   }
 }
 
-.top_bar.mobile.portrait {
+:global(.mobile.portrait) .top_bar {
   .wordmark_text {
     display: none;
   }

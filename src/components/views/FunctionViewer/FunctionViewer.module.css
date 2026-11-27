@@ -40,7 +40,7 @@
   overflow: hidden;
 }
 
-.page.mobile {
+.page:global(.mobile) {
   grid-template-columns: 360px minmax(0, 1fr);
   grid-template-rows: max-content max-content minmax(0, 1fr);
   grid-template-areas:
@@ -53,7 +53,7 @@
   }
 }
 
-.page.mobile.portrait {
+.page:global(.mobile.portrait) {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: max-content max-content minmax(0, 1fr) max-content;
   grid-template-areas:
