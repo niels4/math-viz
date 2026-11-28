@@ -8,6 +8,7 @@ import { formatChange, formatNumber } from "#src/util/format.ts"
 import { visibleRangeAtom, type VisibleRange } from "../../../CartesianPlane/state.ts"
 import { baseFunctions } from "../../baseFunctions.ts"
 import { aParam, bParam, funcParam, hParam, kParam, pParam } from "../../queryParams.ts"
+import { mobileAtom } from "../../state.ts"
 import { transformed } from "../../transformCurves.ts"
 import { readoutSlots } from "./format.ts"
 import { PointMark } from "./PointMark.tsx"
@@ -46,6 +47,7 @@ export const PRow = () => {
   const [k] = useQueryParam(kParam)
   const [x] = useQueryParam(pParam)
   const range = useAtomValue(visibleRangeAtom)
+  const mobile = useAtomValue(mobileAtom)
   const y = transformed(baseFunctions[func], { a, b, h, k })(x)
   const off = range === null ? null : offSide(x, y, range)
   const moved = useMovedBy(x, y)
@@ -74,22 +76,24 @@ export const PRow = () => {
             {off === null ? "pinned" : roles[off]}
           </span>
         </span>
-        <PointReadout
-          x={x}
-          y={y}
-          slots={readoutSlots(range)}
-          xField={
-            <XField
-              ref={fieldRef}
-              onEditChange={setEdit}
-              onEditEnd={(how) => {
-                if (how !== "blur") {
-                  sliderRef.current?.focus()
-                }
-              }}
-            />
-          }
-        />
+        {!mobile && (
+          <PointReadout
+            x={x}
+            y={y}
+            slots={readoutSlots(range)}
+            xField={
+              <XField
+                ref={fieldRef}
+                onEditChange={setEdit}
+                onEditEnd={(how) => {
+                  if (how !== "blur") {
+                    sliderRef.current?.focus()
+                  }
+                }}
+              />
+            }
+          />
+        )}
       </div>
 
       <PointSlider ref={sliderRef} onEditRequest={() => fieldRef.current?.focus()} />

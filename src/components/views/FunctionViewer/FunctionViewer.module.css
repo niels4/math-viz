@@ -15,9 +15,6 @@
 
 .header {
   grid-area: header;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-section);
 }
 
 .function_section {
@@ -41,6 +38,7 @@
 }
 
 .page:global(.mobile) {
+  padding: 0;
   grid-template-columns: 360px minmax(0, 1fr);
   grid-template-rows: max-content max-content minmax(0, 1fr);
   grid-template-areas:
@@ -55,14 +53,14 @@
 
 .page:global(.mobile.portrait) {
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: max-content max-content minmax(0, 1fr) max-content;
+  grid-template-rows: minmax(0, 1fr) max-content max-content;
   grid-template-areas:
-    "header"
-    "function"
     "plane"
+    "function"
     "points";
 
-  .transform_section {
+  .transform_section,
+  .header {
     display: none;
   }
 }
