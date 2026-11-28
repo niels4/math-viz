@@ -24,6 +24,12 @@
   white-space: nowrap;
 }
 
+:global(.mobile) {
+  .form {
+    display: none;
+  }
+}
+
 .term {
   --term-tint: color-mix(in oklch, var(--term-ink) 18%, transparent);
 

@@ -1,5 +1,7 @@
 import type { ReactNode } from "react"
 
+import cn from "classnames"
+
 import { useQueryParam } from "#src/components/router/queryParamAtom.ts"
 
 import { funcParam } from "../../queryParams"
@@ -31,8 +33,8 @@ export const FunctionSelector = () => {
   const [func, setFunc] = useQueryParam(funcParam)
 
   return (
-    <div className={sectionStyle.section}>
-      <legend className={sectionStyle.section_title}>Function</legend>
+    <div className={cn(sectionStyle.section, style.function_selector_wrapper)}>
+      <legend className={cn(sectionStyle.section_title, style.function_title)}>Function</legend>
       <FunctionReadout />
       <fieldset className={style.function_selector}>
         <div className={style.function_buttons}>
