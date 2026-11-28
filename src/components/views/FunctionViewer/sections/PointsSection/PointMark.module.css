@@ -9,12 +9,12 @@
 }
 
 .core {
-  fill: var(--point-p);
+  fill: var(--ordinal-05);
 }
 
 .probe {
   fill: var(--background);
-  stroke: var(--point-q);
+  stroke: var(--ordinal-02);
 }
 
 .centre {
@@ -23,6 +23,6 @@
 
 .parked {
   fill: var(--background);
-  stroke: var(--point-p);
+  stroke: var(--ordinal-05);
   stroke-dasharray: 3 2;
 }
