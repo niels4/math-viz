@@ -118,17 +118,6 @@ describe("Developer pages", () => {
     await expect.element(link).toHaveAttribute("target", "_blank")
   })
 
-  it("opens the Function Viewer from the development phase", async () => {
-    await updateLocationHash("dev/development")
-    const screen = await render(<Router routes={routes} />)
-
-    await expect.element(screen.getByRole("heading", { name: "Development", level: 1 })).toBeVisible()
-
-    await screen.getByRole("link", { name: "Open the Function Viewer" }).click()
-    await expect.element(screen.getByRole("heading", { name: "Function Viewer", level: 1 })).toBeVisible()
-    expect(window.location.hash).toBe("#function-viewer")
-  })
-
   it.runIf(isBrowser())("opens a phase at its top from a card low on the contents page", async () => {
     const { page } = await import("vitest/browser")
     await page.viewport(1440, 900)

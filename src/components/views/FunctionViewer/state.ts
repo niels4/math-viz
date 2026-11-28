@@ -6,6 +6,26 @@ export type TransformParam = "a" | "b" | "h" | "k"
 
 export const helpShownAtom = atom(false)
 
+const windowSize = () => ({ width: window.innerWidth, height: window.innerHeight })
+
+const windowSizeAtom = atom(windowSize())
+windowSizeAtom.onMount = (set) => {
+  const update = () => set(windowSize())
+  update()
+  window.addEventListener("resize", update)
+  return () => window.removeEventListener("resize", update)
+}
+
+export const portraitAtom = atom((get) => {
+  const { width, height } = get(windowSizeAtom)
+  return height >= width
+})
+
+export const mobileAtom = atom((get) => {
+  const { width, height } = get(windowSizeAtom)
+  return get(portraitAtom) ? width <= 700 : height < 600
+})
+
 export const pDraggingAtom = atom(false)
 
 export const qXAtom = atom<number | null>(null)

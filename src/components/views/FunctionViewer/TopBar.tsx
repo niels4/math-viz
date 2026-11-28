@@ -1,14 +1,15 @@
+import { useAtomValue } from "jotai"
+
 import { Logo } from "#src/components/icons/icons.tsx"
 
 import { TopBarActions } from "../TopBar/TopBarActions"
 import { HelpButton } from "./Help/HelpButton"
+import { mobileAtom } from "./state"
 import style from "./TopBar.module.css"
 
-export type TopBarProps = {
-  mobile: boolean
-}
+export const TopBar = () => {
+  const mobile = useAtomValue(mobileAtom)
 
-export const TopBar = ({ mobile }: TopBarProps) => {
   return (
     <div className={style.top_bar}>
       <a href="#" className={style.wordmark} aria-label="MathViz home">

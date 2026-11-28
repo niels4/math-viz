@@ -1,7 +1,5 @@
 import cn from "classnames"
-import { useEffect, useRef } from "react"
-
-import { useResizeObserver } from "#src/components/hooks/useResizeObserver.ts"
+import { useAtomValue } from "jotai"
 
 import style from "./FunctionViewer.module.css"
 import { HelpOverlay } from "./Help/HelpOverlay"
@@ -9,21 +7,17 @@ import { Plot } from "./Plot"
 import { FunctionSelector } from "./sections/FunctionSelector/FunctionSelector"
 import { PointsSection } from "./sections/PointsSection/PointsSection"
 import { TransformSection } from "./sections/TransformSection/TransformSection"
+import { mobileAtom, portraitAtom } from "./state"
 import { TopBar } from "./TopBar"
 
 export const FunctionViewer = () => {
-  const pageRef = useRef<HTMLDivElement | null>(null)
-  const { portrait, width, height } = useResizeObserver(pageRef)
-  const mobile = (portrait && width <= 700) || (!portrait && height < 600)
-
-  useEffect(() => {
-    console.log("page layout. portrait:", portrait, "mobile", mobile, "width:", width, "height", height)
-  }, [portrait, mobile, width, height])
+  const mobile = useAtomValue(mobileAtom)
+  const portrait = useAtomValue(portraitAtom)
 
   return (
-    <div ref={pageRef} className={cn(style.page, { mobile, portrait })}>
+    <div className={cn(style.page, { mobile, portrait })}>
       <div className={style.header}>
-        <TopBar mobile={mobile} />
+        <TopBar />
       </div>
       <div className={style.function_section}>
         <FunctionSelector />
