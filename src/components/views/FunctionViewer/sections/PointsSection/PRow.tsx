@@ -91,7 +91,9 @@ export const PRow = () => {
           }
         />
       </div>
+
       <PointSlider ref={sliderRef} onEditRequest={() => fieldRef.current?.focus()} />
+
       {edit !== null && (
         <Tip className={style.tip} tone={edit.invalid ? "error" : undefined}>
           {edit.invalid ? (

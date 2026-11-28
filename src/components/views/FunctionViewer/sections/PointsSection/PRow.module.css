@@ -12,6 +12,12 @@
   height: 30px;
 }
 
+:global(.mobile) {
+  .head {
+    display: none;
+  }
+}
+
 .letter {
   flex: none;
   font: italic 20px/25px var(--font-serif);
