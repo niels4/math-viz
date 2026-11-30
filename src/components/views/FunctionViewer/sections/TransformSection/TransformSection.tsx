@@ -1,18 +1,15 @@
-import { useSetAtom } from "jotai"
 import { useId } from "react"
 
 import { ResetIcon } from "#src/components/icons/ResetIcon.tsx"
 
-import { jumpsAtom } from "../../state/state.ts"
-import { useReset } from "../../state/useReset.ts"
+import { useResetAll } from "../../state/useResetAll.ts"
 import sectionStyle from "../section.module.css"
 import { TransformRow } from "./TransformRow.tsx"
 import style from "./TransformSection.module.css"
 
 export const TransformSection = () => {
   const titleId = useId()
-  const resets = [useReset("a"), useReset("k"), useReset("b"), useReset("h")]
-  const setJumps = useSetAtom(jumpsAtom)
+  const { changed, resetAll } = useResetAll()
 
   return (
     <section aria-labelledby={titleId} className={sectionStyle.section}>
@@ -20,15 +17,8 @@ export const TransformSection = () => {
         <h2 id={titleId} className={sectionStyle.section_title}>
           Transform
         </h2>
-        {resets.some((r) => r.changed) && (
-          <button
-            type="button"
-            className={style.reset_all}
-            onClick={() => {
-              setJumps(resets.map((r) => r.jump))
-              resets.forEach((r) => r.reset())
-            }}
-          >
+        {changed && (
+          <button type="button" className={style.reset_all} onClick={resetAll}>
             <ResetIcon />
             Reset all
           </button>
