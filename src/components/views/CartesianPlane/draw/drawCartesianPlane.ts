@@ -522,16 +522,26 @@ export const drawCartesianPlane = (
   for (const curve of curves.filter(({ dashed }) => dashed !== true)) {
     drawCurve(ctx, grid, curve, theme)
   }
+
+  for (const marker of markers.filter(({ dropLines, guide }) => !dropLines && !guide)) {
+    drawMarker(ctx, grid, marker, theme)
+    if (font !== null && marker.label !== undefined) {
+      drawLabel(ctx, grid, marker, marker.label, theme)
+    }
+  }
+
   for (const handle of handles) {
     drawHandle(ctx, grid, handle, theme)
   }
-  for (const marker of markers.filter(({ guide }) => guide === true)) {
-    drawGuide(ctx, grid, marker, theme)
-  }
-  for (const marker of markers.filter(({ dropLines }) => dropLines === true)) {
-    drawDropLines(ctx, grid, marker, theme)
-  }
-  for (const marker of markers) {
+
+  for (const marker of markers.filter(({ dropLines, guide }) => dropLines || guide)) {
+    if (marker.dropLines) {
+      drawDropLines(ctx, grid, marker, theme)
+    }
+    if (marker.guide) {
+      drawGuide(ctx, grid, marker, theme)
+    }
+    // redraw marker and label on top if this marker is active
     drawMarker(ctx, grid, marker, theme)
     if (font !== null && marker.label !== undefined) {
       drawLabel(ctx, grid, marker, marker.label, theme)
