@@ -5,9 +5,9 @@ import type { PlotHandle, PlotPoint } from "#src/components/views/CartesianPlane
 
 import { useQueryParam } from "#src/components/router/queryParamAtom.ts"
 
-import { baseFunctions, unitX } from "./baseFunctions"
-import { aParam, bParam, hParam, kParam, type FunctionSlug } from "./queryParams"
-import { hoverAtom, scrubModeAtoms, type TransformParam } from "./state"
+import { baseFunctions, unitX } from "../baseFunctions"
+import { aParam, bParam, hParam, kParam, type FunctionSlug } from "../queryParams"
+import { hoverAtom, scrubModeAtoms, type TransformParam } from "../state"
 import { unitPoint, type Transform } from "./transformCurves"
 
 const shiftParams: readonly TransformParam[] = ["h", "k"]

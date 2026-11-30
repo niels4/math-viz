@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest"
 
 import type { PlotCurve } from "#src/components/views/CartesianPlane/draw/drawCartesianPlane"
 
-import type { TransformParam } from "./state"
+import type { TransformParam } from "../state"
 
-import { baseFunctions, unitX } from "./baseFunctions"
+import { baseFunctions, unitX } from "../baseFunctions"
 import { transformLines, transformCurves, unitPoint } from "./transformCurves"
 
 const square: PlotCurve = { fn: baseFunctions.x2, alpha: 1, drawTo: 1 }

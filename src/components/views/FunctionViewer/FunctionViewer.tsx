@@ -3,7 +3,7 @@ import { useAtomValue } from "jotai"
 
 import style from "./FunctionViewer.module.css"
 import { HelpOverlay } from "./Help/HelpOverlay"
-import { Plot } from "./Plot"
+import { Plot } from "./plane/Plot"
 import { FunctionSelector } from "./sections/FunctionSelector/FunctionSelector"
 import { PointsSection } from "./sections/PointsSection/PointsSection"
 import { TransformSection } from "./sections/TransformSection/TransformSection"

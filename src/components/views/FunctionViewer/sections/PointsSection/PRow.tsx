@@ -7,9 +7,9 @@ import { visibleRangeAtom, type VisibleRange } from "#src/components/views/Carte
 import { formatChange, formatNumber } from "#src/util/format.ts"
 
 import { baseFunctions } from "../../baseFunctions.ts"
+import { transformed } from "../../plane/transformCurves.ts"
 import { aParam, bParam, funcParam, hParam, kParam, pParam } from "../../queryParams.ts"
 import { mobileAtom } from "../../state.ts"
-import { transformed } from "../../transformCurves.ts"
 import { readoutSlots } from "./format.ts"
 import { PointMark } from "./PointMark.tsx"
 import { PointReadout } from "./PointReadout.tsx"
