@@ -1,4 +1,10 @@
-import type { PlotCurve, PlotFunction, PlotLine, PlotPoint } from "../CartesianPlane/draw/drawCartesianPlane"
+import type {
+  PlotCurve,
+  PlotFunction,
+  PlotLine,
+  PlotPoint,
+} from "#src/components/views/CartesianPlane/draw/drawCartesianPlane"
+
 import type { TransformParam } from "./state"
 
 export type Transform = Record<TransformParam, number>

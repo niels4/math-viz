@@ -1,6 +1,6 @@
-import { formatNumber } from "#src/util/format.ts"
+import type { VisibleRange } from "#src/components/views/CartesianPlane/state.ts"
 
-import type { VisibleRange } from "../../../CartesianPlane/state.ts"
+import { formatNumber } from "#src/util/format.ts"
 
 export const QUANTUM = 0.01
 

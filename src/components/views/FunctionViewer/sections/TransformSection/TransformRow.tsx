@@ -1,12 +1,12 @@
 import { useAtomValue, useSetAtom } from "jotai"
 import { useId } from "react"
 
+import { ResetIcon } from "#src/components/icons/ResetIcon.tsx"
 import { useQueryParam } from "#src/components/router/queryParamAtom.ts"
 
 import { transformParams } from "../../queryParams"
 import { focusAtom, highlightAtoms, hoverAtom, jumpsAtom, type TransformParam } from "../../state"
 import { FlipIcon } from "./FlipIcon.tsx"
-import { ResetIcon } from "./ResetIcon.tsx"
 import { ScrubValue } from "./ScrubValue/ScrubValue.tsx"
 import style from "./TransformRow.module.css"
 import { useReset } from "./useReset.ts"

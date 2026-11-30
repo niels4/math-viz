@@ -1,4 +1,5 @@
-import type { PlotFunction } from "../CartesianPlane/draw/drawCartesianPlane"
+import type { PlotFunction } from "#src/components/views/CartesianPlane/draw/drawCartesianPlane"
+
 import type { FunctionSlug } from "./queryParams"
 
 export const baseFunctions: Record<FunctionSlug, PlotFunction> = {

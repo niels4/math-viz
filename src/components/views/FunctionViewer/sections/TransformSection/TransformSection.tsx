@@ -1,9 +1,10 @@
 import { useSetAtom } from "jotai"
 import { useId } from "react"
 
+import { ResetIcon } from "#src/components/icons/ResetIcon.tsx"
+
 import { jumpsAtom } from "../../state.ts"
 import sectionStyle from "../section.module.css"
-import { ResetIcon } from "./ResetIcon.tsx"
 import { TransformRow } from "./TransformRow.tsx"
 import style from "./TransformSection.module.css"
 import { useReset } from "./useReset.ts"

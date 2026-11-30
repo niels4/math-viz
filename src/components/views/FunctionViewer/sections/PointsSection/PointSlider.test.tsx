@@ -1,10 +1,10 @@
 import { getDefaultStore } from "jotai"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+import { centerParam, scaleParam } from "#src/components/views/CartesianPlane/queryParams"
+import { planeSizeAtom } from "#src/components/views/CartesianPlane/state"
 import { act, render, selectionMayStart, toElement, updateLocationHash } from "#test"
 
-import { centerParam, scaleParam } from "../../../CartesianPlane/queryParams"
-import { planeSizeAtom } from "../../../CartesianPlane/state"
 import { pDraggingAtom } from "../../state"
 import { PointSlider } from "./PointSlider"
 

@@ -12,10 +12,10 @@ import {
 
 import { useResizeObserver } from "#src/components/hooks/useResizeObserver.ts"
 import { useQueryParam } from "#src/components/router/queryParamAtom.ts"
+import { visibleRangeAtom } from "#src/components/views/CartesianPlane/state.ts"
 import { formatNumber } from "#src/util/format.ts"
 import { selectNothingUntilRelease } from "#src/util/pointer/selectNothing.ts"
 
-import { visibleRangeAtom } from "../../../CartesianPlane/state.ts"
 import { pParam } from "../../queryParams.ts"
 import { pDraggingAtom } from "../../state.ts"
 import { QUANTUM, quantize } from "./format.ts"

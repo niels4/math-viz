@@ -1,8 +1,8 @@
 import { useAtomValue } from "jotai"
 
 import { useQueryParam } from "#src/components/router/queryParamAtom.ts"
+import { visibleRangeAtom } from "#src/components/views/CartesianPlane/state.ts"
 
-import { visibleRangeAtom } from "../../../CartesianPlane/state.ts"
 import { baseFunctions } from "../../baseFunctions.ts"
 import { aParam, bParam, funcParam, hParam, kParam } from "../../queryParams.ts"
 import { qXAtom } from "../../state.ts"

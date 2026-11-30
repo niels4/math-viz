@@ -3,8 +3,8 @@ import { useAtom } from "jotai"
 import { useEffect, useRef } from "react"
 
 import { QuestionIcon } from "#src/components/icons/icons.tsx"
+import actionsStyle from "#src/components/views/TopBar/TopBarActions.module.css"
 
-import actionsStyle from "../../TopBar/TopBarActions.module.css"
 import { helpShownAtom } from "../state"
 
 const dismissEvents = ["pointerdown", "wheel", "keydown"] as const

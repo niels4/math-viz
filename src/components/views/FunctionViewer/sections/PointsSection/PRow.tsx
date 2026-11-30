@@ -3,9 +3,9 @@ import { useRef, useState } from "react"
 
 import { useQueryParam } from "#src/components/router/queryParamAtom.ts"
 import { ArrowKey, Key, Tip } from "#src/components/ui/Tip.tsx"
+import { visibleRangeAtom, type VisibleRange } from "#src/components/views/CartesianPlane/state.ts"
 import { formatChange, formatNumber } from "#src/util/format.ts"
 
-import { visibleRangeAtom, type VisibleRange } from "../../../CartesianPlane/state.ts"
 import { baseFunctions } from "../../baseFunctions.ts"
 import { aParam, bParam, funcParam, hParam, kParam, pParam } from "../../queryParams.ts"
 import { mobileAtom } from "../../state.ts"

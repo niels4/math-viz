@@ -1,8 +1,8 @@
 import { useAtomValue } from "jotai"
 
 import { Logo } from "#src/components/icons/icons.tsx"
+import { TopBarActions } from "#src/components/views/TopBar/TopBarActions"
 
-import { TopBarActions } from "../TopBar/TopBarActions"
 import { HelpButton } from "./Help/HelpButton"
 import { mobileAtom } from "./state"
 import style from "./TopBar.module.css"

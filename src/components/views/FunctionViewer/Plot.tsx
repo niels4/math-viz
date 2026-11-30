@@ -1,12 +1,12 @@
 import { useAtom, useAtomValue } from "jotai"
 
+import type { PlotLabel, PlotPoint } from "#src/components/views/CartesianPlane/draw/drawCartesianPlane"
+
 import { useQueryParam } from "#src/components/router/queryParamAtom.ts"
+import { CartesianPlane } from "#src/components/views/CartesianPlane/CartesianPlane"
+import { usePlotCurves } from "#src/components/views/CartesianPlane/hooks/usePlotCurves"
 import { formatNumber } from "#src/util/format.ts"
 
-import type { PlotLabel, PlotPoint } from "../CartesianPlane/draw/drawCartesianPlane"
-
-import { CartesianPlane } from "../CartesianPlane/CartesianPlane"
-import { usePlotCurves } from "../CartesianPlane/hooks/usePlotCurves"
 import { baseFunctions, unitX } from "./baseFunctions"
 import { aParam, bParam, funcParam, hParam, kParam, pParam } from "./queryParams"
 import { quantize } from "./sections/PointsSection/format"

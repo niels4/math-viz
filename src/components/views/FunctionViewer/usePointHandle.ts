@@ -1,9 +1,9 @@
 import { useSetAtom } from "jotai"
 import { useRef } from "react"
 
-import { useQueryParam } from "#src/components/router/queryParamAtom.ts"
+import type { PlotHandleMouseHandlers } from "#src/components/views/CartesianPlane/draw/drawCartesianPlane"
 
-import type { PlotHandleMouseHandlers } from "../CartesianPlane/draw/drawCartesianPlane"
+import { useQueryParam } from "#src/components/router/queryParamAtom.ts"
 
 import { pParam } from "./queryParams"
 import { quantize } from "./sections/PointsSection/format"

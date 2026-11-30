@@ -1,9 +1,10 @@
 import { useAtomValue } from "jotai"
 import { useEffect, useState } from "react"
 
+import { canAnimate } from "#src/components/views/CartesianPlane/hooks/usePlotCurves"
+
 import type { Transform } from "./transformCurves"
 
-import { canAnimate } from "../CartesianPlane/hooks/usePlotCurves"
 import { jumpsAtom, type TransformParam } from "./state"
 
 const durationMs = 1000

@@ -1,9 +1,9 @@
 import { getDefaultStore } from "jotai"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+import { planeSizeAtom } from "#src/components/views/CartesianPlane/state"
 import { act, render, toElement, updateLocationHash } from "#test"
 
-import { planeSizeAtom } from "../../../CartesianPlane/state"
 import { hParam, kParam } from "../../queryParams"
 import { scrubModeAtoms } from "../../state"
 import { PRow } from "./PRow"
