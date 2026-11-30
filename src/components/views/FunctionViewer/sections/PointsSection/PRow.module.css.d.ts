@@ -9,6 +9,7 @@ declare const styles: {
   readonly "moved_value": string;
   readonly "off_mark": string;
   readonly "point": string;
+  readonly "reset_all": string;
   readonly "role": string;
   readonly "role_slot": string;
   readonly "tip": string;

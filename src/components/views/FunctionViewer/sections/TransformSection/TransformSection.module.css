@@ -34,7 +34,6 @@
   &:hover,
   &:focus-visible {
     color: var(--foreground);
-    background: var(--secondary);
   }
 
   &:focus-visible {

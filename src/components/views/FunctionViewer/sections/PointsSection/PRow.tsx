@@ -1,6 +1,7 @@
 import { useAtomValue } from "jotai"
 import { useRef, useState } from "react"
 
+import { ResetIcon } from "#src/components/icons/ResetIcon.tsx"
 import { useQueryParam } from "#src/components/router/queryParamAtom.ts"
 import { ArrowKey, Key, Tip } from "#src/components/ui/Tip.tsx"
 import { visibleRangeAtom, type VisibleRange } from "#src/components/views/CartesianPlane/state.ts"
@@ -10,6 +11,7 @@ import { transformed } from "../../plane/transformCurves.ts"
 import { baseFunctions } from "../../state/baseFunctions.ts"
 import { aParam, bParam, funcParam, hParam, kParam, pParam } from "../../state/queryParams.ts"
 import { mobileAtom } from "../../state/state.ts"
+import { useResetAll } from "../../state/useResetAll.ts"
 import { readoutSlots } from "./format.ts"
 import { PointMark } from "./PointMark.tsx"
 import { PointReadout } from "./PointReadout.tsx"
@@ -46,6 +48,7 @@ export const PRow = () => {
   const [h] = useQueryParam(hParam)
   const [k] = useQueryParam(kParam)
   const [x] = useQueryParam(pParam)
+  const { changed, resetAll } = useResetAll()
   const range = useAtomValue(visibleRangeAtom)
   const mobile = useAtomValue(mobileAtom)
   const y = transformed(baseFunctions[func], { a, b, h, k })(x)
@@ -93,6 +96,13 @@ export const PRow = () => {
               />
             }
           />
+        )}
+
+        {mobile && changed && (
+          <button type="button" className={style.reset_all} onClick={resetAll}>
+            <ResetIcon />
+            Reset all
+          </button>
         )}
       </div>
 
