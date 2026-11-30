@@ -1,7 +1,7 @@
 import cn from "classnames"
 import { useAtomValue } from "jotai"
 
-import { helpShownAtom } from "../state"
+import { helpShownAtom } from "../state/state"
 import style from "./HelpOverlay.module.css"
 
 export const HelpOverlay = () => {

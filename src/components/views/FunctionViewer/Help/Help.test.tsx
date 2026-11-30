@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { act, isBrowser, render, toElement, updateLocationHash } from "#test"
 
 import { FunctionViewer } from "../FunctionViewer"
-import { helpShownAtom } from "../state"
+import { helpShownAtom } from "../state/state"
 
 const windowSize = async (width: number, height: number) => {
   if (isBrowser()) {

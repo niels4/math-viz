@@ -2,7 +2,7 @@ import cn from "classnames"
 import { useAtomValue } from "jotai"
 import { useId } from "react"
 
-import { mobileAtom } from "../../state"
+import { mobileAtom } from "../../state/state"
 import sectionStyle from "../section.module.css"
 import style from "./PointsSection.module.css"
 import { PRow } from "./PRow"

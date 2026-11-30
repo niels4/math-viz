@@ -5,9 +5,9 @@ import type { PlotHandleMouseHandlers } from "#src/components/views/CartesianPla
 
 import { useQueryParam } from "#src/components/router/queryParamAtom.ts"
 
-import { pParam } from "../queryParams"
 import { quantize } from "../sections/PointsSection/format"
-import { pDraggingAtom } from "../state"
+import { pParam } from "../state/queryParams"
+import { pDraggingAtom } from "../state/state"
 
 export const usePointHandle = (): PlotHandleMouseHandlers => {
   const [p, setP, flushP] = useQueryParam(pParam)

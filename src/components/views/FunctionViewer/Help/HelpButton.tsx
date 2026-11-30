@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react"
 import { QuestionIcon } from "#src/components/icons/icons.tsx"
 import actionsStyle from "#src/components/views/TopBar/TopBarActions.module.css"
 
-import { helpShownAtom } from "../state"
+import { helpShownAtom } from "../state/state"
 
 const dismissEvents = ["pointerdown", "wheel", "keydown"] as const
 

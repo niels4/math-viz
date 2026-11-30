@@ -1,6 +1,6 @@
 import { atom, type Atom, type PrimitiveAtom } from "jotai"
 
-import type { ScrubMode } from "./sections/TransformSection/ScrubValue/scrub"
+import type { ScrubMode } from "../sections/TransformSection/ScrubValue/scrub"
 
 export type TransformParam = "a" | "b" | "h" | "k"
 

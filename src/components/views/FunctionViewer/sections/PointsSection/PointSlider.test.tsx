@@ -5,7 +5,7 @@ import { centerParam, scaleParam } from "#src/components/views/CartesianPlane/qu
 import { planeSizeAtom } from "#src/components/views/CartesianPlane/state"
 import { act, render, selectionMayStart, toElement, updateLocationHash } from "#test"
 
-import { pDraggingAtom } from "../../state"
+import { pDraggingAtom } from "../../state/state"
 import { PointSlider } from "./PointSlider"
 
 // A 500 px plane at the default camera shows x from -5 to 5; the track's

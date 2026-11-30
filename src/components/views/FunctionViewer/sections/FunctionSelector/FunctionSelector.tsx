@@ -4,8 +4,8 @@ import cn from "classnames"
 
 import { useQueryParam } from "#src/components/router/queryParamAtom.ts"
 
-import { funcParam } from "../../queryParams"
-import { type FunctionSlug } from "../../queryParams"
+import { funcParam } from "../../state/queryParams"
+import { type FunctionSlug } from "../../state/queryParams"
 import sectionStyle from "../section.module.css"
 import { FunctionReadout } from "./FunctionReadout"
 import style from "./FunctionSelector.module.css"

@@ -3,11 +3,11 @@ import { useId } from "react"
 
 import { ResetIcon } from "#src/components/icons/ResetIcon.tsx"
 
-import { jumpsAtom } from "../../state.ts"
+import { jumpsAtom } from "../../state/state.ts"
+import { useReset } from "../../state/useReset.ts"
 import sectionStyle from "../section.module.css"
 import { TransformRow } from "./TransformRow.tsx"
 import style from "./TransformSection.module.css"
-import { useReset } from "./useReset.ts"
 
 export const TransformSection = () => {
   const titleId = useId()

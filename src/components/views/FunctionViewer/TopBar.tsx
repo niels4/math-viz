@@ -4,7 +4,7 @@ import { Logo } from "#src/components/icons/icons.tsx"
 import { TopBarActions } from "#src/components/views/TopBar/TopBarActions"
 
 import { HelpButton } from "./Help/HelpButton"
-import { mobileAtom } from "./state"
+import { mobileAtom } from "./state/state"
 import style from "./TopBar.module.css"
 
 export const TopBar = () => {

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { planeSizeAtom } from "#src/components/views/CartesianPlane/state"
 import { act, render, toElement, updateLocationHash } from "#test"
 
-import { qXAtom } from "../../state"
+import { qXAtom } from "../../state/state"
 import { QRow } from "./QRow"
 
 beforeEach(() => {

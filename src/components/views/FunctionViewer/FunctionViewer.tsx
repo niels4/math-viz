@@ -7,7 +7,7 @@ import { Plot } from "./plane/Plot"
 import { FunctionSelector } from "./sections/FunctionSelector/FunctionSelector"
 import { PointsSection } from "./sections/PointsSection/PointsSection"
 import { TransformSection } from "./sections/TransformSection/TransformSection"
-import { mobileAtom, portraitAtom } from "./state"
+import { mobileAtom, portraitAtom } from "./state/state"
 import { TopBar } from "./TopBar"
 
 export const FunctionViewer = () => {

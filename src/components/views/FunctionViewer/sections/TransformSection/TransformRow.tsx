@@ -4,12 +4,12 @@ import { useId } from "react"
 import { ResetIcon } from "#src/components/icons/ResetIcon.tsx"
 import { useQueryParam } from "#src/components/router/queryParamAtom.ts"
 
-import { transformParams } from "../../queryParams"
-import { focusAtom, highlightAtoms, hoverAtom, jumpsAtom, type TransformParam } from "../../state"
+import { transformParams } from "../../state/queryParams"
+import { focusAtom, highlightAtoms, hoverAtom, jumpsAtom, type TransformParam } from "../../state/state"
+import { useReset } from "../../state/useReset.ts"
 import { FlipIcon } from "./FlipIcon.tsx"
 import { ScrubValue } from "./ScrubValue/ScrubValue.tsx"
 import style from "./TransformRow.module.css"
-import { useReset } from "./useReset.ts"
 
 export const TransformRow = ({ name, param }: { name: string; param: TransformParam }) => {
   const lit = useAtomValue(highlightAtoms[param])

@@ -4,8 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { planeSizeAtom } from "#src/components/views/CartesianPlane/state"
 import { act, render, toElement, updateLocationHash } from "#test"
 
-import { hParam, kParam } from "../../queryParams"
-import { scrubModeAtoms } from "../../state"
+import { hParam, kParam } from "../../state/queryParams"
+import { scrubModeAtoms } from "../../state/state"
 import { PRow } from "./PRow"
 
 // A 500 × 400 px plane at the default camera shows y from -4 to 4.

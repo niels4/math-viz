@@ -3,9 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { useQueryParam } from "#src/components/router/queryParamAtom.ts"
 import { act, render, toElement, updateLocationHash } from "#test"
 
-import { aParam, hParam } from "../queryParams"
 import { TransformRow } from "../sections/TransformSection/TransformRow"
 import { TransformSection } from "../sections/TransformSection/TransformSection"
+import { aParam, hParam } from "../state/queryParams"
 import { useShownTransform } from "./useShownTransform"
 
 let frames = new Map<number, FrameRequestCallback>()

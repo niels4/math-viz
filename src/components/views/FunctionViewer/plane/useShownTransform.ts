@@ -5,7 +5,7 @@ import { canAnimate } from "#src/components/views/CartesianPlane/hooks/usePlotCu
 
 import type { Transform } from "./transformCurves"
 
-import { jumpsAtom, type TransformParam } from "../state"
+import { jumpsAtom, type TransformParam } from "../state/state"
 
 const durationMs = 1000
 const springSettleMs = 702

@@ -1,7 +1,7 @@
 import { useAtomValue } from "jotai"
 import { useEffect, useState } from "react"
 
-import { transformDragAtom } from "../../state.ts"
+import { transformDragAtom } from "../../state/state.ts"
 
 const LINGER_MS = 600
 

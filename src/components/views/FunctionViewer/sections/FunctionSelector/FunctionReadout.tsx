@@ -5,8 +5,8 @@ import { useFitWidth } from "#src/components/hooks/useFitWidth.ts"
 import { useQueryParam } from "#src/components/router/queryParamAtom.ts"
 import { formatNumber, MINUS } from "#src/util/format.ts"
 
-import { aParam, bParam, funcParam, hParam, kParam, type FunctionSlug } from "../../queryParams"
-import { highlightAtoms, hoverAtom, type TransformParam } from "../../state"
+import { aParam, bParam, funcParam, hParam, kParam, type FunctionSlug } from "../../state/queryParams"
+import { highlightAtoms, hoverAtom, type TransformParam } from "../../state/state"
 import style from "./FunctionReadout.module.css"
 
 const signed = (v: number, positive: string, negative: string): string =>

@@ -1,7 +1,6 @@
 import type { Transform } from "#src/components/views/FunctionViewer/plane/transformCurves"
-
-import type { FunctionSlug } from "../FunctionViewer/queryParams"
-import type { TransformParam } from "../FunctionViewer/state"
+import type { FunctionSlug } from "#src/components/views/FunctionViewer/state/queryParams"
+import type { TransformParam } from "#src/components/views/FunctionViewer/state/state"
 
 import {
   SCALE_PER_PX,
