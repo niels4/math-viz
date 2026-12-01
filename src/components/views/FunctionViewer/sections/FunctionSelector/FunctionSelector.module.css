@@ -9,6 +9,7 @@
   anchor-name: --function-selector;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
 
   > * + * {
     border-left: 1px solid var(--border);
@@ -27,7 +28,12 @@
 
   .function_buttons {
     grid-template-columns: repeat(2, 1fr);
-    gap: 4px;
+  }
+}
+
+:global(.mobile):global(.portrait) {
+  .function_buttons {
+    grid-template-columns: repeat(4, 1fr);
   }
 }
 

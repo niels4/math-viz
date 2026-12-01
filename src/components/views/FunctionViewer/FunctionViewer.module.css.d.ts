@@ -7,6 +7,7 @@ declare const styles: {
   readonly "page": string;
   readonly "plane_wrapper": string;
   readonly "points_section": string;
+  readonly "sidebar": string;
   readonly "transform_section": string;
 };
 export = styles;

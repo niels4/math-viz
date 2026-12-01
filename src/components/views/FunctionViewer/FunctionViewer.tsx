@@ -18,14 +18,16 @@ export const FunctionViewer = () => {
       <div className={style.header}>
         <TopBar />
       </div>
-      <div className={style.function_section}>
-        <FunctionSelector />
-      </div>
-      <div className={style.transform_section}>
-        <TransformSection />
-      </div>
-      <div className={style.points_section}>
-        <PointsSection />
+      <div className={style.sidebar}>
+        <div className={style.function_section}>
+          <FunctionSelector />
+        </div>
+        <div className={style.transform_section}>
+          <TransformSection />
+        </div>
+        <div className={style.points_section}>
+          <PointsSection />
+        </div>
       </div>
       <div className={style.plane_wrapper}>
         <Plot />
