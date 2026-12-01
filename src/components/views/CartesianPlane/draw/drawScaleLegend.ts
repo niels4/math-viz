@@ -6,8 +6,8 @@ import type { GridLayout } from "./grid"
 
 import { unscaledUnitSize } from "../constants"
 
-const scaleWindowRight = 28
-const scaleWindowBottom = 22
+const scaleWindowRight = 11
+const scaleWindowBottom = 11
 const scaleWindowPaddingX = 14
 const scaleWindowPaddingY = 8
 const scaleWindowRadius = 4

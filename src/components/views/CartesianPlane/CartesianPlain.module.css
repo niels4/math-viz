@@ -35,53 +35,15 @@
 }
 
 .html_overlay {
-  --corner-length: 26px;
-  --corner-width: 2.5px;
-
   position: absolute;
   inset: var(--space-inset);
   pointer-events: none;
 }
 
-.corner_chrome {
-  position: absolute;
-  width: var(--corner-length);
-  height: var(--corner-length);
-  border: 0 solid var(--foreground-muted);
-}
-
-.top_left_chrome {
-  top: 0;
-  left: 0;
-  border-top-width: var(--corner-width);
-  border-left-width: var(--corner-width);
-}
-
-.top_right_chrome {
-  top: 0;
-  right: 0;
-  border-top-width: var(--corner-width);
-  border-right-width: var(--corner-width);
-}
-
-.bottom_left_chrome {
-  bottom: 0;
-  left: 0;
-  border-bottom-width: var(--corner-width);
-  border-left-width: var(--corner-width);
-}
-
-.bottom_right_chrome {
-  right: 0;
-  bottom: 0;
-  border-right-width: var(--corner-width);
-  border-bottom-width: var(--corner-width);
-}
-
 .return_to_center {
   position: absolute;
-  right: calc(28.5px - var(--space-inset));
-  bottom: calc(57.5px + 10px - var(--space-inset));
+  right: 0;
+  bottom: calc(34px + var(--space-inline));
   display: grid;
   place-items: center;
   width: 36px;
