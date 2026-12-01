@@ -38,36 +38,6 @@
   }
 }
 
-.help_slot {
-  flex: 1;
-  display: flex;
-  justify-content: flex-end;
-  min-width: var(--button-size);
-  container-type: inline-size;
-}
-
-.help_button {
-  width: auto;
-  gap: var(--space-inline);
-  padding: 0 var(--space-section) 0 var(--space-inset);
-  font: var(--weight-strong) var(--text-control) var(--font-sans);
-  white-space: nowrap;
-  border-radius: var(--radius-pill);
-
-  @container (width < 130px) {
-    width: var(--button-size);
-    gap: 0;
-    padding: 0;
-    font-size: 0;
-  }
-
-  &[aria-pressed="true"] {
-    color: var(--primary-foreground);
-    background: var(--primary);
-    border-color: var(--primary);
-  }
-}
-
 .github_link {
   position: relative;
 

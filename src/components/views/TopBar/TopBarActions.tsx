@@ -1,5 +1,3 @@
-import type { ReactNode } from "react"
-
 import cn from "classnames"
 
 import { GitHubIcon } from "#src/components/icons/icons.tsx"
@@ -10,13 +8,11 @@ import style from "./TopBarActions.module.css"
 
 export type TopBarActionsProps = {
   hideGithubLink?: boolean
-  children?: ReactNode
 }
 
-export const TopBarActions = ({ hideGithubLink = false, children }: TopBarActionsProps) => {
+export const TopBarActions = ({ hideGithubLink = false }: TopBarActionsProps) => {
   return (
     <div className={style.actions}>
-      {children}
       {!hideGithubLink && (
         <a
           href="https://github.com/niels4/math-viz"

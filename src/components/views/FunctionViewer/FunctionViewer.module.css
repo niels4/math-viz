@@ -1,5 +1,5 @@
 .page {
-  padding: var(--page-padding);
+  padding: var(--space-section);
   height: 100dvh;
   width: 100dvw;
   display: grid;
@@ -39,7 +39,7 @@
 
 .page:global(.mobile) {
   padding: 0;
-  grid-template-columns: 360px minmax(0, 1fr);
+  grid-template-columns: 240px minmax(0, 1fr);
   grid-template-rows: max-content max-content minmax(0, 1fr);
   grid-template-areas:
     "header    plane"

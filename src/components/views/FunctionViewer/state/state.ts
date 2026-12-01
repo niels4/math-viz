@@ -4,8 +4,6 @@ import type { ScrubMode } from "../sections/TransformSection/ScrubValue/scrub"
 
 export type TransformParam = "a" | "b" | "h" | "k"
 
-export const helpShownAtom = atom(false)
-
 const windowSize = () => ({ width: window.innerWidth, height: window.innerHeight })
 
 const windowSizeAtom = atom(windowSize())

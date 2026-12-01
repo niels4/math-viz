@@ -4,10 +4,6 @@
   --space-inset: 0.75rem;
   --space-section: 1rem;
   --space-card: 1.25rem;
-  --page-padding: max(var(--space-section), env(safe-area-inset-top))
-    max(var(--space-section), env(safe-area-inset-right))
-    max(var(--space-section), env(safe-area-inset-bottom))
-    max(var(--space-section), env(safe-area-inset-left));
 
   --radius-card: 4px;
   --radius-card-inset: max(0px, calc(var(--radius-card) - 4px));

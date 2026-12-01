@@ -2,7 +2,6 @@ import cn from "classnames"
 import { useAtomValue } from "jotai"
 
 import style from "./FunctionViewer.module.css"
-import { HelpOverlay } from "./Help/HelpOverlay"
 import { Plot } from "./plane/Plot"
 import { FunctionSelector } from "./sections/FunctionSelector/FunctionSelector"
 import { PointsSection } from "./sections/PointsSection/PointsSection"
@@ -31,7 +30,6 @@ export const FunctionViewer = () => {
       <div className={style.plane_wrapper}>
         <Plot />
       </div>
-      <HelpOverlay />
     </div>
   )
 }
