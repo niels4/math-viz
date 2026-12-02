@@ -20,7 +20,7 @@
   "id": "mathviz-arctic-ice",
   "modes": ["dark"],
   "name": "MathViz Arctic Ice",
-  "notes": "Pair Arctic Ice shell with Tron/Violet canvases for contrast: ice chrome outside, neon math inside. Gradient strategy: hairline ice-mesh (pale mint -> white) plus single mint glow, no competing neon stops.",
+  "notes": "Pair Arctic Ice shell with Cyan/Violet canvases for contrast: ice chrome outside, neon math inside. Gradient strategy: hairline ice-mesh (pale mint -> white) plus single mint glow, no competing neon stops.",
   "scores": { "designerFriendly": 8, "professional": 9 },
   "slug": "mathviz-arctic-ice",
   "tags": ["math-viz", "arctic", "ice-mint"],
