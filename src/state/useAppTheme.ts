@@ -6,9 +6,9 @@ import { style_vars } from "#src/style/style_vars.module.css"
 import arcticTheme from "#src/style/themes/mathviz_arctic_ice.module.css"
 import tealTheme from "#src/style/themes/mathviz_clean_teal.module.css"
 import warmTheme from "#src/style/themes/mathviz_educational_warm.module.css"
+import electricTheme from "#src/style/themes/mathviz_electric_cyan.module.css"
 import violetTheme from "#src/style/themes/mathviz_midnight_violet.module.css"
 import sageTheme from "#src/style/themes/mathviz_sage_editorial.module.css"
-import tronTheme from "#src/style/themes/mathviz_tron_cyan.module.css"
 
 const atomStore = getDefaultStore()
 
@@ -16,7 +16,7 @@ export type SystemColorScheme = "dark" | "light"
 
 export type LightDarkOptionSlug = "system" | SystemColorScheme
 
-export const DARK_THEME_SLUGS = ["arctic-ice", "tron-cyan", "midnight-violet"] as const
+export const DARK_THEME_SLUGS = ["arctic-ice", "electric-cyan", "midnight-violet"] as const
 export const LIGHT_THEME_SLUGS = ["educational-warm", "clean-teal", "sage-editorial"] as const
 
 export type DarkThemeSlug = (typeof DARK_THEME_SLUGS)[number]
@@ -110,7 +110,7 @@ export type ThemeDef = {
 
 export const appThemeClasses: Record<ThemeSlug, string> = {
   "arctic-ice": arcticTheme.theme,
-  "tron-cyan": tronTheme.theme,
+  "electric-cyan": electricTheme.theme,
   "midnight-violet": violetTheme.theme,
   "clean-teal": tealTheme.theme,
   "educational-warm": warmTheme.theme,

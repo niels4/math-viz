@@ -17,12 +17,12 @@
     "success": "#34D399",
     "warning": "#FFC53D"
   },
-  "id": "mathviz-tron-cyan",
+  "id": "mathviz-electric-cyan",
   "modes": ["dark"],
-  "name": "MathViz Tron Cyan",
-  "notes": "Pair Tron Cyan shell with ice-blue axes text; reserve amber tangent accent for callouts only. Gradient strategy: cyan-to-ice aurora mesh on void, amber reserved for glow sweep and chart highlight.",
+  "name": "MathViz Electric Cyan",
+  "notes": "Pair Electric Cyan shell with ice-blue axes text; reserve amber tangent accent for callouts only. Gradient strategy: cyan-to-ice aurora mesh on void, amber reserved for glow sweep and chart highlight.",
   "scores": { "designerFriendly": 9, "professional": 8 },
-  "slug": "mathviz-tron-cyan",
-  "tags": ["math-viz", "tron"],
+  "slug": "mathviz-electric-cyan",
+  "tags": ["math-viz", "electric"],
   "vibe": "futuristic"
 }

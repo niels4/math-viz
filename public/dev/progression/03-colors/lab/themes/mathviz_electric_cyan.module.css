@@ -1,9 +1,9 @@
-/* Theme: MathViz Tron Cyan — futuristic · dark · dashboard, app-shell
- * Palette mathviz-tron-cyan · generated 2026-09-28T17:56:21.033Z
- * Source: workspace/color-catalog.json → workspace/themes/mathviz_tron_cyan.module.css
+/* Theme: MathViz Electric Cyan — futuristic · dark · dashboard, app-shell
+ * Palette mathviz-electric-cyan · generated 2026-09-28T17:56:21.033Z
+ * Source: workspace/color-catalog.json → workspace/themes/mathviz_electric_cyan.module.css
  * Contrast: bg×fg 18.69:1 · primary 10.35:1 · accent 7.44:1
  * Colors: oklch — perceptually uniform, better for coherent palettes
- * Usage: CSS Module, per-page. Import as `import styles from "#src/style/themes/mathviz_tron_cyan.module.css"` then wrap page with `className={styles.theme}` and use `styles.bg_background`, `styles.text_foreground`, etc. No global pollution.
+ * Usage: CSS Module, per-page. Import as `import styles from "#src/style/themes/mathviz_electric_cyan.module.css"` then wrap page with `className={styles.theme}` and use `styles.bg_background`, `styles.text_foreground`, etc. No global pollution.
  */
 
 .theme {

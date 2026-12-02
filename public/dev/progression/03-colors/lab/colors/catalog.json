@@ -557,9 +557,9 @@
       "addedAt": "2026-09-28T17:56:21.031Z"
     },
     {
-      "id": "mathviz-tron-cyan",
-      "slug": "mathviz-tron-cyan",
-      "name": "MathViz Tron Cyan",
+      "id": "mathviz-electric-cyan",
+      "slug": "mathviz-electric-cyan",
+      "name": "MathViz Electric Cyan",
       "appTypes": ["dashboard", "app-shell"],
       "modes": ["dark"],
       "vibe": "futuristic",
@@ -594,8 +594,8 @@
         "designerFriendly": 9
       },
       "licensingCost": "Free — all hex values, no licensing needed",
-      "tags": ["math-viz", "tron"],
-      "notes": "Pair Tron Cyan shell with ice-blue axes text; reserve amber tangent accent for callouts only. Gradient strategy: cyan-to-ice aurora mesh on void, amber reserved for glow sweep and chart highlight.",
+      "tags": ["math-viz", "electric"],
+      "notes": "Pair Electric Cyan shell with ice-blue axes text; reserve amber tangent accent for callouts only. Gradient strategy: cyan-to-ice aurora mesh on void, amber reserved for glow sweep and chart highlight.",
       "addedAt": "2026-09-28T17:56:21.032Z"
     },
     {
@@ -679,7 +679,7 @@
       },
       "licensingCost": "Free — all hex values, no licensing needed",
       "tags": ["math-viz", "arctic", "ice-mint"],
-      "notes": "Pair Arctic Ice shell with Tron/Violet canvases for contrast: ice chrome outside, neon math inside. Gradient strategy: hairline ice-mesh (pale mint -> white) plus single mint glow, no competing neon stops.",
+      "notes": "Pair Arctic Ice shell with Cyan/Violet canvases for contrast: ice chrome outside, neon math inside. Gradient strategy: hairline ice-mesh (pale mint -> white) plus single mint glow, no competing neon stops.",
       "addedAt": "2026-09-28T18:21:22.468Z"
     }
   ],

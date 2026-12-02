@@ -8,13 +8,13 @@ const themes = [
   { name: "Educational Warm", scheme: "light", image: "math-viz-v2/01-light-educational-warm.png" },
   { name: "Clean Teal", scheme: "light", image: "math-viz-v2/02-light-clean-teal.png" },
   { name: "Sage Editorial", scheme: "light", image: "math-viz-v2/03-light-sage-editorial.png" },
-  { name: "Tron Cyan", scheme: "dark", image: "math-viz-v2/04-dark-tron-cyan.png" },
+  { name: "Electric Cyan", scheme: "dark", image: "math-viz-v2/04-dark-electric-cyan.png" },
   { name: "Midnight Violet", scheme: "dark", image: "math-viz-v2/05-dark-midnight-violet.png" },
   {
     name: "Arctic Ice",
     scheme: "dark",
     image: "math-viz-v3/01-arctic-ice.png",
-    note: "Made to replace Carbon Amber: icy white with one mint green, instead of a third bright neon theme next to Tron Cyan and Midnight Violet.",
+    note: "Made to replace Carbon Amber: icy white with one mint green, instead of a third bright neon theme next to Electric Cyan and Midnight Violet.",
   },
 ]
 
