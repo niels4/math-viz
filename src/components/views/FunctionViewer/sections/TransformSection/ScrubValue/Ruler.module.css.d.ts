@@ -9,5 +9,6 @@ declare const styles: {
   readonly "ruler": string;
   readonly "tape": string;
   readonly "tick": string;
+  readonly "upright_label": string;
 };
 export = styles;

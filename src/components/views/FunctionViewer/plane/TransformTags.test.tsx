@@ -1,5 +1,8 @@
+import "#src/style/global.css"
 import { afterEach, describe, expect, it } from "vitest"
 
+import { style_vars } from "#src/style/style_vars.module.css"
+import { theme } from "#src/style/themes/mathviz_arctic_ice.module.css"
 import { MINUS } from "#src/util/format.ts"
 import { act, isBrowser, render, toElement, updateLocationHash } from "#test"
 
@@ -40,6 +43,14 @@ const pointer = (type: string, target: HTMLElement, x: number, y: number) =>
       }),
     ),
   )
+
+const rulerOf = (tag: HTMLElement) => tag.querySelector("svg")?.parentElement ?? null
+
+const labelsOf = (tag: HTMLElement) =>
+  [...tag.querySelectorAll("svg text")].map((label) => ({
+    text: label.textContent,
+    box: label.getBoundingClientRect(),
+  }))
 
 describe("the plane's transform tags", () => {
   it("shows the four values over the plane's edges on a phone", async () => {
@@ -108,6 +119,64 @@ describe("the plane's transform tags", () => {
     pointer("pointerup", shift, 200, 350)
     await expect.poll(() => urlValue("k")).toBe("1")
     expect(shift.hasAttribute("data-lit")).toBe(false)
+  })
+
+  it.runIf(isBrowser())("stands y shift's ruler upright beside its tag while a finger swipes", async () => {
+    await phonePortrait()
+    const screen = await render(
+      <div className={`${theme} ${style_vars}`}>
+        <TransformTags />
+      </div>,
+    )
+    const shift = toElement(screen.getByRole("slider", { name: "y shift" }))
+    await expect.element(shift).toHaveAttribute("aria-valuetext", "0.00")
+    expect(rulerOf(shift)).toBeNull()
+
+    pointer("pointerdown", shift, 200, 400)
+    pointer("pointermove", shift, 200, 399)
+    pointer("pointermove", shift, 200, 350)
+    await expect.element(shift).toHaveAttribute("aria-valuetext", "1.00")
+    const tag = shift.getBoundingClientRect()
+    const ruler = rulerOf(shift)?.getBoundingClientRect()
+    expect(ruler?.width).toBe(56)
+    expect(ruler?.height).toBe(160)
+    expect(ruler?.left).toBe(tag.right + 4)
+    expect((ruler?.top ?? 0) + 80).toBe(tag.top + tag.height / 2)
+    const labels = labelsOf(shift).toSorted((p, q) => p.box.top - q.box.top)
+    expect(labels.map((label) => label.text)).toEqual(["2", "1", "0"])
+    expect(labels.every((label) => label.box.height > label.box.width)).toBe(true)
+
+    pointer("pointerup", shift, 200, 350)
+    await expect.poll(() => rulerOf(shift)).toBeNull()
+  })
+
+  it.runIf(isBrowser())("lays x shift's ruler above its tag while a finger swipes", async () => {
+    await phonePortrait()
+    const screen = await render(
+      <div className={`${theme} ${style_vars}`}>
+        <TransformTags />
+      </div>,
+    )
+    const shift = toElement(screen.getByRole("slider", { name: "x shift" }))
+    await expect.element(shift).toHaveAttribute("aria-valuetext", "0.00")
+
+    pointer("pointerdown", shift, 150, 700)
+    pointer("pointermove", shift, 151, 700)
+    pointer("pointermove", shift, 200, 700)
+    await expect.element(shift).toHaveAttribute("aria-valuetext", "1.00")
+    const tag = shift.getBoundingClientRect()
+    const ruler = rulerOf(shift)?.getBoundingClientRect()
+    expect(ruler?.width).toBe(240)
+    expect(ruler?.height).toBe(56)
+    expect(ruler?.bottom).toBe(tag.top - 11)
+    expect((ruler?.left ?? 0) + 120).toBe(tag.left + tag.width / 2)
+    const labels = labelsOf(shift).toSorted((p, q) => p.box.left - q.box.left)
+    expect(labels.map((label) => label.text)).toEqual(
+      ["-1", "0", "1", "2", "3"].map((t) => t.replace("-", MINUS)),
+    )
+
+    pointer("pointerup", shift, 200, 700)
+    await expect.poll(() => rulerOf(shift)).toBeNull()
   })
 
   it.runIf(isBrowser())("puts y shift back on a double tap", async () => {

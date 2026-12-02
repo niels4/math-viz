@@ -20,6 +20,7 @@
 }
 
 .tag {
+  position: relative;
   display: flex;
   flex: none;
   flex-direction: column;
@@ -39,27 +40,11 @@
   cursor: grab;
   pointer-events: auto;
 
-  &[data-param="a"] {
-    --tag-ink: var(--param-a);
-  }
-
-  &[data-param="k"] {
-    --tag-ink: var(--param-k);
-  }
-
-  &[data-param="b"] {
-    --tag-ink: var(--param-b);
-  }
-
-  &[data-param="h"] {
-    --tag-ink: var(--param-h);
-  }
-
   &[data-lit] {
-    border-color: var(--tag-ink);
+    border-color: var(--row-ink);
 
     .value {
-      color: var(--tag-ink);
+      color: var(--row-ink);
     }
   }
 
@@ -82,10 +67,31 @@
   height: 20px;
   font: 15px/20px var(--font-serif);
   color: var(--background);
-  background: var(--tag-ink);
+  background: var(--row-ink);
   border-radius: 5px;
 }
 
 .value {
   white-space: nowrap;
+}
+
+.tape {
+  position: absolute;
+  pointer-events: none;
+
+  .tags_x & {
+    bottom: calc(100% + 12px);
+    left: 50%;
+    width: 240px;
+    height: 56px;
+    translate: -50% 0;
+  }
+
+  .tags_y & {
+    top: 50%;
+    left: calc(100% + 5px);
+    width: 56px;
+    height: 160px;
+    translate: 0 -50%;
+  }
 }

@@ -1,3 +1,4 @@
+import cn from "classnames"
 import { useAtomValue, useSetAtom } from "jotai"
 import { useId } from "react"
 
@@ -23,7 +24,7 @@ export const TransformRow = ({ name, param }: { name: string; param: TransformPa
 
   return (
     <div
-      className={style.row}
+      className={cn(style.ink, style.row)}
       style={{ anchorName: `--${id}` }}
       data-param={param}
       data-lit={lit ? "" : undefined}

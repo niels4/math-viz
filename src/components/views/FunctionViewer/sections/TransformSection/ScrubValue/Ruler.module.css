@@ -45,8 +45,16 @@
   stroke-linejoin: round;
 }
 
-.label {
+.label,
+.upright_label {
   font: 500 12px var(--font-mono);
   fill: currentcolor;
+}
+
+.label {
   text-anchor: middle;
+}
+
+.upright_label {
+  dominant-baseline: central;
 }

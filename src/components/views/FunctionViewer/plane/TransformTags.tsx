@@ -1,3 +1,4 @@
+import cn from "classnames"
 import { useAtom, useAtomValue } from "jotai"
 import { useRef, type KeyboardEvent, type PointerEvent } from "react"
 
@@ -5,7 +6,9 @@ import { useQueryParam } from "#src/components/router/queryParamAtom.ts"
 import { formatNumber } from "#src/util/format.ts"
 import { selectNothingUntilRelease } from "#src/util/pointer/selectNothing.ts"
 
+import { Tape } from "../sections/TransformSection/ScrubValue/Ruler.tsx"
 import { nudged, scrubbed } from "../sections/TransformSection/ScrubValue/scrub.ts"
+import rowStyle from "../sections/TransformSection/TransformRow.module.css"
 import { transformParams } from "../state/queryParams.ts"
 import { highlightAtoms, mobileAtom, scrubModeAtoms, type TransformParam } from "../state/state.ts"
 import style from "./TransformTags.module.css"
@@ -126,7 +129,7 @@ const Tag = ({ param }: { param: TransformParam }) => {
 
   return (
     <div
-      className={style.tag}
+      className={cn(rowStyle.ink, style.tag)}
       data-param={param}
       data-lit={lit ? "" : undefined}
       data-mode={mode ?? undefined}
@@ -149,6 +152,9 @@ const Tag = ({ param }: { param: TransformParam }) => {
       <span className={style.value} aria-hidden="true">
         {formatNumber(value)}
       </span>
+      {mode !== null && (
+        <Tape className={style.tape} value={value} isScale={isScale} mode={mode} upright={vertical[param]} />
+      )}
     </div>
   )
 }

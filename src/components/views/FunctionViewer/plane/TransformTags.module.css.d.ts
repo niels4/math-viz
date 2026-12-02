@@ -6,6 +6,7 @@ declare const styles: {
   readonly "tag": string;
   readonly "tags_x": string;
   readonly "tags_y": string;
+  readonly "tape": string;
   readonly "value": string;
 };
 export = styles;
