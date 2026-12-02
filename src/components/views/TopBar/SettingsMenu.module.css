@@ -55,6 +55,12 @@
   }
 }
 
+:global(.mobile):not(:global(.portrait)) .settings_menu {
+  right: auto;
+  left: anchor(left);
+  transform-origin: top left;
+}
+
 .light_dark_selector {
   display: flex;
   flex-direction: column;
