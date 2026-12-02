@@ -1,0 +1,91 @@
+.tags_y {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 70px;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+
+.tags_x {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  display: flex;
+  gap: 68px;
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.tag {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 52px;
+  padding: 5px 2px 4px;
+  font: 500 13px/16px var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  pointer-events: auto;
+
+  &[data-param="a"] {
+    --tag-ink: var(--param-a);
+  }
+
+  &[data-param="k"] {
+    --tag-ink: var(--param-k);
+  }
+
+  &[data-param="b"] {
+    --tag-ink: var(--param-b);
+  }
+
+  &[data-param="h"] {
+    --tag-ink: var(--param-h);
+  }
+
+  &[data-lit] {
+    border-color: var(--tag-ink);
+
+    .value {
+      color: var(--tag-ink);
+    }
+  }
+
+  &[data-mode] {
+    cursor: grabbing;
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary) 32%, transparent);
+  }
+}
+
+.chip {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  font: 15px/20px var(--font-serif);
+  color: var(--background);
+  background: var(--tag-ink);
+  border-radius: 5px;
+}
+
+.value {
+  white-space: nowrap;
+}

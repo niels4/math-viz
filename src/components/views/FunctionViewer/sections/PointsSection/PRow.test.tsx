@@ -2,7 +2,7 @@ import { getDefaultStore } from "jotai"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { planeSizeAtom } from "#src/components/views/CartesianPlane/state"
-import { act, render, toElement, updateLocationHash } from "#test"
+import { act, isBrowser, render, toElement, updateLocationHash } from "#test"
 
 import { hParam, kParam } from "../../state/queryParams"
 import { scrubModeAtoms } from "../../state/state"
@@ -24,6 +24,10 @@ afterEach(async () => {
 })
 
 const renderRow = async (hash = "") => {
+  if (isBrowser()) {
+    const { page } = await import("vitest/browser")
+    await page.viewport(1280, 800)
+  }
   await updateLocationHash(hash)
   const screen = await render(<PRow />)
   const slider = toElement(screen.getByRole("slider", { name: "x of P" }))

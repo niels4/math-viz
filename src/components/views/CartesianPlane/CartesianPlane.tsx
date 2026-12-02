@@ -1,5 +1,5 @@
 import { useSetAtom } from "jotai"
-import { useEffect } from "react"
+import { useEffect, type ReactNode } from "react"
 import { useRef } from "react"
 
 import { useResizeObserver } from "#src/components/hooks/useResizeObserver.ts"
@@ -40,12 +40,14 @@ export const CartesianPlane = ({
   lines,
   markers,
   onHoverPoint,
+  overlay,
 }: {
   curves: readonly PlotCurve[]
   handles: readonly PlotHandle[]
   lines: readonly PlotLine[]
   markers: readonly PlotMarker[]
   onHoverPoint?: (point: PlotPoint | null) => void
+  overlay?: ReactNode
 }) => {
   const ref = useRef<HTMLCanvasElement | null>(null)
   const { width, height } = useResizeObserver(ref)
@@ -85,7 +87,7 @@ export const CartesianPlane = ({
         onPointerDown={onPointerDown}
         onPointerLeave={onPointerLeave}
       />
-      <HtmlOverlay />
+      <HtmlOverlay>{overlay}</HtmlOverlay>
     </div>
   )
 }

@@ -1,15 +1,18 @@
+import type { ReactNode } from "react"
+
 import { useQueryParam } from "#src/components/router/queryParamAtom.ts"
 
 import style from "./CartesianPlain.module.css"
 import { centerParam, scaleParam } from "./queryParams"
 
-export const HtmlOverlay = () => {
+export const HtmlOverlay = ({ children }: { children?: ReactNode }) => {
   const [center, setCenter] = useQueryParam(centerParam)
   const [scale, setScale] = useQueryParam(scaleParam)
   const moved = !centerParam.equals(center, centerParam.defaultValue) || scale !== scaleParam.defaultValue
 
   return (
     <div className={style.html_overlay}>
+      {children}
       {moved && (
         <button
           type="button"
