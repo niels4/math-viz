@@ -2,8 +2,10 @@ import { afterEach, describe, expect, it } from "vitest"
 
 import routes from "#generated/routes.ts"
 import { Router } from "#src/components/router/Router.tsx"
-import { isBrowser, render, updateLocationHash } from "#test"
+import { style_vars } from "#src/style/style_vars.module.css"
+import { isBrowser, render, toElement, updateLocationHash } from "#test"
 
+import { DevContents } from "./DevContents"
 import { figmaPage, rustRepo } from "./phases"
 
 afterEach(async () => {
@@ -133,4 +135,29 @@ describe("Developer pages", () => {
     await expect.element(screen.getByRole("heading", { name: "Colors", level: 1 })).toBeVisible()
     expect(window.scrollY).toBe(0)
   })
+
+  it.runIf(isBrowser())(
+    "leaves a 16 px margin around the contents page on a phone and on a desktop",
+    async () => {
+      const { page } = await import("vitest/browser")
+      await page.viewport(844, 390)
+      const screen = await render(
+        <div className={style_vars}>
+          <DevContents />
+        </div>,
+      )
+      const topBar = toElement(screen.getByRole("link", { name: "MathViz home" })).parentElement
+      const margin = () => {
+        const pageBox = topBar?.parentElement?.getBoundingClientRect()
+        const barBox = topBar?.getBoundingClientRect()
+        return pageBox === undefined || barBox === undefined
+          ? null
+          : [barBox.left - pageBox.left, barBox.top - pageBox.top]
+      }
+      await expect.poll(margin).toEqual([16, 16])
+
+      await page.viewport(1280, 800)
+      await expect.poll(margin).toEqual([16, 16])
+    },
+  )
 })

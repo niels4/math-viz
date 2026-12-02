@@ -3,7 +3,7 @@
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: var(--space-section);
-  padding: var(--page-padding);
+  padding: var(--space-section);
 }
 
 .top_bar {
