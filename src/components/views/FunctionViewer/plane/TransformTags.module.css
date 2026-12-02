@@ -83,14 +83,14 @@
     bottom: calc(100% + 12px);
     left: 50%;
     width: 240px;
-    height: 56px;
+    height: 32px;
     translate: -50% 0;
   }
 
   .tags_y & {
     top: 50%;
     left: calc(100% + 5px);
-    width: 56px;
+    width: 40px;
     height: 160px;
     translate: 0 -50%;
   }
