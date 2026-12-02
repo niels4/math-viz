@@ -23,4 +23,33 @@ describe("the settings menu", () => {
     await expect.poll(() => openMenu()?.getBoundingClientRect().left).toBe(gearBox.left)
     expect(openMenu()?.getBoundingClientRect().top).toBeGreaterThan(gearBox.bottom)
   })
+
+  it.runIf(isBrowser())(
+    "scrolls instead of squeezing its parts when a landscape phone gets too short",
+    async () => {
+      const { page } = await import("vitest/browser")
+      await page.viewport(844, 402)
+      const screen = await render(
+        <div className={`mobile ${style_vars}`}>
+          <SettingsMenu />
+        </div>,
+      )
+      const partHeights = () =>
+        [...(openMenu()?.children ?? [])].map((part) => (part instanceof HTMLElement ? part.offsetHeight : 0))
+      const overflow = () => {
+        const menu = openMenu()
+        return menu === null ? 0 : menu.scrollHeight - menu.clientHeight
+      }
+
+      await screen.getByRole("button", { name: "Settings" }).click()
+      await expect.poll(() => openMenu()?.getBoundingClientRect().bottom).toBeLessThanOrEqual(402)
+      expect(overflow()).toBe(0)
+      const roomy = partHeights()
+
+      await page.viewport(844, 300)
+      await expect.poll(() => openMenu()?.getBoundingClientRect().bottom).toBeLessThanOrEqual(300)
+      expect(partHeights()).toEqual(roomy)
+      expect(overflow()).toBeGreaterThan(0)
+    },
+  )
 })

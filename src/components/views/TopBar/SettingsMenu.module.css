@@ -56,9 +56,17 @@
 }
 
 :global(.mobile):not(:global(.portrait)) .settings_menu {
+  top: auto;
   right: auto;
-  left: anchor(left);
+  position-area: block-end span-inline-end;
+  max-height: calc(100% - 2 * var(--space-inline));
+  overflow-y: auto;
+  overscroll-behavior: contain;
   transform-origin: top left;
+
+  > * {
+    flex-shrink: 0;
+  }
 }
 
 .light_dark_selector {
