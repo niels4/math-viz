@@ -1,5 +1,5 @@
 import cn from "classnames"
-import { useAtom, useAtomValue } from "jotai"
+import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { useRef, type KeyboardEvent, type PointerEvent } from "react"
 
 import { useQueryParam } from "#src/components/router/queryParamAtom.ts"
@@ -10,7 +10,7 @@ import { Tape } from "../sections/TransformSection/ScrubValue/Ruler.tsx"
 import { nudged, scrubbed } from "../sections/TransformSection/ScrubValue/scrub.ts"
 import rowStyle from "../sections/TransformSection/TransformRow.module.css"
 import { transformParams } from "../state/queryParams.ts"
-import { highlightAtoms, mobileAtom, scrubModeAtoms, type TransformParam } from "../state/state.ts"
+import { highlightAtoms, hoverAtom, mobileAtom, scrubModeAtoms, type TransformParam } from "../state/state.ts"
 import style from "./TransformTags.module.css"
 
 const names: Record<TransformParam, string> = {
@@ -39,6 +39,7 @@ const Tag = ({ param }: { param: TransformParam }) => {
   const urlParam = transformParams[param]
   const [value, setValue, flushValue] = useQueryParam(urlParam)
   const lit = useAtomValue(highlightAtoms[param])
+  const setHover = useSetAtom(hoverAtom)
   const [mode, setMode] = useAtom(scrubModeAtoms[param])
   const press = useRef<Press | null>(null)
   const lastTap = useRef<{ at: number; x: number; y: number } | null>(null)
@@ -138,6 +139,8 @@ const Tag = ({ param }: { param: TransformParam }) => {
       aria-label={names[param]}
       aria-valuenow={value}
       aria-valuetext={formatNumber(value)}
+      onPointerEnter={() => setHover([param], true)}
+      onPointerLeave={() => setHover([param], false)}
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={up}

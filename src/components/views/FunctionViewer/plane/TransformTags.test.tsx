@@ -6,6 +6,7 @@ import { theme } from "#src/style/themes/mathviz_arctic_ice.module.css"
 import { MINUS } from "#src/util/format.ts"
 import { act, isBrowser, render, toElement, updateLocationHash } from "#test"
 
+import { FunctionReadout } from "../sections/FunctionSelector/FunctionReadout"
 import { TransformTags } from "./TransformTags"
 
 afterEach(async () => {
@@ -44,6 +45,9 @@ const pointer = (type: string, target: HTMLElement, x: number, y: number) =>
     ),
   )
 
+const point = (el: HTMLElement, type: "pointerover" | "pointerout") =>
+  act(() => el.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: "mouse" })))
+
 const rulerOf = (tag: HTMLElement) => tag.querySelector("svg")?.parentElement ?? null
 
 const labelsOf = (tag: HTMLElement) =>
@@ -77,6 +81,31 @@ describe("the plane's transform tags", () => {
     await render(<TransformTags />)
 
     await expect.poll(() => document.querySelectorAll('[role="slider"]').length).toBe(0)
+  })
+
+  it("lights a tag and its term in the readout while the pointer is on the tag", async () => {
+    await phonePortrait()
+    await updateLocationHash("#?func=x2&k=-1.25")
+    const screen = await render(
+      <>
+        <FunctionReadout />
+        <TransformTags />
+      </>,
+    )
+    const shift = toElement(screen.getByRole("slider", { name: "y shift" }))
+    await expect.element(shift).toHaveAttribute("aria-valuetext", `${MINUS}1.25`)
+    const readout = toElement(screen.getByTestId("function-readout"))
+    const term = toElement(readout.querySelector('[data-param="k"]'))
+    expect(shift.hasAttribute("data-lit")).toBe(false)
+    expect(term.hasAttribute("data-lit")).toBe(false)
+
+    point(shift, "pointerover")
+    expect(shift.hasAttribute("data-lit")).toBe(true)
+    expect(term.hasAttribute("data-lit")).toBe(true)
+
+    point(shift, "pointerout")
+    expect(shift.hasAttribute("data-lit")).toBe(false)
+    expect(term.hasAttribute("data-lit")).toBe(false)
   })
 
   it("nudges a value with the arrow keys", async () => {
