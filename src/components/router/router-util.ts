@@ -1,0 +1,24 @@
+const trimSlashRegex = /^([/]*)|[/](?=[/])|([/]*)$/g
+
+export const trimSlashes = (route: string): string => route.replaceAll(trimSlashRegex, "")
+
+export type RouteAndSearchString = {
+  route: string
+  search: string
+}
+
+export const getRouteAndSearchString = (): RouteAndSearchString => {
+  const fullHash = window.location.hash.substring(1)
+  const searchStart = fullHash.indexOf("?")
+
+  if (searchStart < 0) {
+    return { route: fullHash, search: "" }
+  }
+  return {
+    route: fullHash.substring(0, searchStart),
+    search: fullHash.substring(searchStart + 1),
+  }
+}
+
+export const createFullHash = (route: string, searchString: string): string =>
+  searchString.length === 0 ? route : `${route}?${searchString}`
