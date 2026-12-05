@@ -1,0 +1,72 @@
+.top_bar {
+  background: var(--background-muted);
+  border: 1px solid var(--border);
+  height: 64px;
+  padding: 0 var(--space-card);
+  display: flex;
+  gap: var(--space-card);
+  align-items: center;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline);
+  color: inherit;
+  text-decoration: none;
+}
+
+.wordmark_text {
+  font-weight: var(--weight-heading);
+  font-size: var(--text-wordmark);
+  letter-spacing: 0.01em;
+}
+
+.divider {
+  border-left: 1px solid var(--border);
+  height: 28px;
+}
+
+.heading {
+  min-width: 0;
+}
+
+.title,
+.subtitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title {
+  font-size: var(--text-title);
+  font-weight: var(--weight-heading);
+  color: var(--foreground);
+  margin-bottom: var(--space-text);
+}
+
+.subtitle {
+  font-size: var(--text-label);
+  font-weight: var(--weight-strong);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--foreground-muted);
+}
+
+:global(.mobile) .top_bar {
+  border: none;
+  background: none;
+
+  & .divider,
+  & .heading {
+    display: none;
+  }
+}
+
+:global(.mobile.portrait) .top_bar {
+  & .wordmark_text {
+    display: none;
+  }
+}
