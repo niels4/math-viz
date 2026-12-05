@@ -8,8 +8,8 @@ export const isBrowser = (): boolean =>
   typeof window !== "undefined" && typeof navigator !== "undefined" && !navigator.userAgent.includes("jsdom")
 
 export const updateLocationHash = async (hash: string): Promise<void> => {
-  const normalized = hash.startsWith("#") ? hash : `#${hash}`
-  if (window.location.hash === normalized) {
+  const target = hash === "" || hash === "#" ? "" : hash.startsWith("#") ? hash : `#${hash}`
+  if (window.location.hash === target) {
     return
   }
   await new Promise<void>((resolve) => {
@@ -23,15 +23,18 @@ export const updateLocationHash = async (hash: string): Promise<void> => {
       resolve()
     }
     window.addEventListener("hashchange", done, { once: true })
-    window.location.hash = normalized
-    if (!isBrowser()) {
-      setTimeout(() => {
+    window.location.hash = target
+    setTimeout(
+      () => {
         if (!settled) {
-          window.dispatchEvent(new HashChangeEvent("hashchange"))
+          if (!isBrowser()) {
+            window.dispatchEvent(new HashChangeEvent("hashchange"))
+          }
           done()
         }
-      }, 0)
-    }
+      },
+      isBrowser() ? 50 : 0,
+    )
   })
 }
 
