@@ -1,0 +1,70 @@
+import { useRef, type CSSProperties } from "react"
+
+import { useDevicePixelRatio } from "#src/components/hooks/useDevicePixelRatio"
+import { ArrowRightIcon } from "#src/components/icons/icons"
+import type { TransformParam } from "#src/components/views/FunctionViewer/state/state"
+
+import { HeroPlane } from "./HeroPlane"
+import { useFitScale } from "./useFitScale"
+
+import style from "./WelcomePage.module.css"
+
+const hintParams: readonly TransformParam[] = ["a", "k", "b", "h"]
+
+const wideDesign = { width: 1440, height: 900 }
+const stackedDesign = { width: 920, height: 1500 }
+const paperStep = 50
+
+export const WelcomePage = () => {
+  const pageRef = useRef<HTMLDivElement>(null)
+  const { fit: fitted, stacked } = useFitScale(pageRef, wideDesign, stackedDesign)
+  const stepPixels = paperStep * useDevicePixelRatio()
+  const fit = fitted < 1 ? Math.floor(fitted * stepPixels + 1e-9) / stepPixels : 1
+
+  return (
+    <div
+      ref={pageRef}
+      className={style.page}
+      data-testid="root-view"
+      data-stacked={stacked || undefined}
+      style={{ "--fit": fit } as CSSProperties}
+    >
+      <div className={style.frame}>
+        <main className={style.content}>
+          <h1 className={style.title}>MathViz</h1>
+          <p className={style.description}>
+            A demonstration of interactive UI elements with plotted functions that you can drag and stretch.
+          </p>
+          <div className={style.hero}>
+            <div className={style.paper_x} />
+            <div className={style.paper_y} />
+            <div className={style.light_top} />
+            <div className={style.light_body} />
+            <a href="#function-viewer" tabIndex={-1} aria-hidden="true">
+              <HeroPlane />
+            </a>
+          </div>
+          <div className={style.actions}>
+            <a href="#function-viewer" className={style.cta}>
+              Open the Function Viewer
+              <ArrowRightIcon />
+            </a>
+            <p className={style.hint}>
+              Pick a function, then change
+              {hintParams.map((param) => (
+                <span key={param} className={style.chip} data-param={param}>
+                  <var>{param}</var>
+                </span>
+              ))}
+              <span className={style.hint_end}>to apply shifting and scaling transforms</span>
+            </p>
+          </div>
+        </main>
+      </div>
+      <a href="#dev" className={style.dev_link}>
+        Developer pages
+        <ArrowRightIcon />
+      </a>
+    </div>
+  )
+}

@@ -1,5 +1,3 @@
-const RootPage = () => {
-  return <div data-testid="root-view">MathViz</div>
-}
+import { WelcomePage } from "#src/components/views/WelcomePage/WelcomePage"
 
-export default RootPage
+export default WelcomePage
