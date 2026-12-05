@@ -1,0 +1,115 @@
+.point {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  height: 30px;
+}
+
+.letter {
+  flex: 0 0 auto;
+  font: italic 20px / 25px var(--font-serif);
+  color: var(--foreground);
+}
+
+.role_slot {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: center;
+  min-width: 0;
+  height: 30px;
+  overflow: hidden;
+
+  &::before {
+    height: 30px;
+    content: "";
+  }
+}
+
+.role {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 15px;
+  color: var(--foreground-muted);
+  white-space: nowrap;
+
+  &[data-off] {
+    color: var(--foreground);
+  }
+}
+
+.off_mark {
+  display: grid;
+  flex: 0 0 auto;
+  color: var(--warning);
+}
+
+.moved {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 6px;
+  align-items: center;
+  height: 24px;
+  margin-inline-end: 8px;
+  padding: 2px 8px;
+  color: var(--foreground);
+  white-space: nowrap;
+  background: color-mix(in oklch, var(--primary) 26%, transparent);
+  border: 1px solid var(--primary);
+  border-radius: 6px;
+}
+
+.moved_label {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 15px;
+}
+
+.moved_value {
+  font: 500 14px / 18px var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tip {
+  position: absolute;
+  top: 34px;
+  right: 0;
+  z-index: 3;
+  max-width: 100%;
+}
+
+.reset_all {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  height: 20px;
+  margin-top: 4px;
+  padding: 2px 4px;
+  font-size: 13px;
+  font-weight: var(--weight-strong);
+  line-height: 15px;
+  color: var(--foreground-muted);
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-card);
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--foreground);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary) 32%, transparent);
+  }
+}

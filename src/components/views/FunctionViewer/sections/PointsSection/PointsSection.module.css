@@ -1,0 +1,17 @@
+:global(.mobile) {
+  & .points_section {
+    border: none;
+    background: none;
+  }
+
+  & .points_title {
+    display: none;
+  }
+}
+
+.points {
+  anchor-name: --point-rows;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}

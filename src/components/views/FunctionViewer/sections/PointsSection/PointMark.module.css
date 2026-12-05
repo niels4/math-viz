@@ -1,0 +1,28 @@
+.mark {
+  display: block;
+  flex: 0 0 auto;
+}
+
+.ring {
+  fill: var(--background);
+  stroke: var(--foreground);
+}
+
+.core {
+  fill: var(--ordinal-05);
+}
+
+.probe {
+  fill: var(--background);
+  stroke: var(--ordinal-02);
+}
+
+.centre {
+  fill: var(--foreground);
+}
+
+.parked {
+  fill: var(--background);
+  stroke: var(--ordinal-05);
+  stroke-dasharray: 3 2;
+}
