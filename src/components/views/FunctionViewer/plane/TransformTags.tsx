@@ -254,7 +254,9 @@ const TransformTag = ({ param }: { param: TransformParam }) => {
       <span className={style.chip} aria-hidden="true">
         {param}
       </span>
-      <span className={style.value}>{text}</span>
+      <span className={style.value} aria-hidden="true">
+        {text}
+      </span>
       {mode !== null && (
         <Tape className={style.tape} value={value} isScale={isScale} mode={mode} upright={vertical} />
       )}

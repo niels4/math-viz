@@ -225,4 +225,18 @@ describe("TransformTags", () => {
       await screen.unmount()
     },
   )
+
+  it("hides decorative chip and value spans from assistive technologies while exposing slider aria-valuetext", async () => {
+    await setViewport(402, 874)
+    await updateLocationHash("#function-viewer?func=x2&a=2&h=1&k=-3")
+    const screen = await render(<TransformTags />)
+
+    await expect.element(screen.getByRole("slider", { name: "y shift" })).toBeInTheDocument()
+    const tagK = screen.container.querySelector('[role="slider"][aria-label="y shift"]') as HTMLElement
+    expect(tagK.getAttribute("aria-valuetext")).toBe("−3.00")
+    const hiddenSpans = tagK.querySelectorAll('span[aria-hidden="true"]')
+    expect(hiddenSpans).toHaveLength(2)
+
+    await screen.unmount()
+  })
 })

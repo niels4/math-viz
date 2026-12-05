@@ -16,10 +16,10 @@ export const FunctionViewer = () => {
 
   return (
     <div className={cn(style.page, { mobile, portrait })} data-testid="function-viewer-view">
-      <header className={style.header}>
+      <div className={style.header}>
         <TopBar />
-      </header>
-      <aside className={style.sidebar}>
+      </div>
+      <div className={style.sidebar}>
         <div className={style.function_selector}>
           <FunctionSelector />
         </div>
@@ -27,10 +27,10 @@ export const FunctionViewer = () => {
           <TransformSection />
         </div>
         <PointsSection className={style.points_section} />
-      </aside>
-      <main className={style.plane_wrapper}>
+      </div>
+      <div className={style.plane_wrapper}>
         <Plot />
-      </main>
+      </div>
     </div>
   )
 }

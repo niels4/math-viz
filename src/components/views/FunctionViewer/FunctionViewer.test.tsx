@@ -171,7 +171,8 @@ describe("FunctionViewer", () => {
         </div>,
       )
 
-      const sidebar = screen.container.querySelector("aside") as HTMLElement
+      const root = screen.container.querySelector('[data-testid="function-viewer-view"]') as HTMLDivElement
+      const sidebar = root.children[1] as HTMLElement
       const canvas = screen.container.querySelector("canvas") as HTMLCanvasElement
 
       await expect.poll(() => Math.round(sidebar.getBoundingClientRect().width)).toBe(360)
@@ -264,18 +265,21 @@ describe("FunctionViewer", () => {
       )
 
       const root = screen.container.querySelector('[data-testid="function-viewer-view"]') as HTMLDivElement
-      const header = screen.container.querySelector("header") as HTMLElement
-      const transformWrapper = screen.container.querySelector("aside > div:nth-child(2)") as HTMLElement
-      const main = screen.container.querySelector("main") as HTMLElement
-      const pointsSection = screen.container.querySelector("aside > section") as HTMLElement
+      const header = root.children[0] as HTMLElement
+      const sidebar = root.children[1] as HTMLElement
+      const transformWrapper = sidebar.children[1] as HTMLElement
+      const planeWrapper = root.children[2] as HTMLElement
+      const pointsSection = sidebar.querySelector(":scope > section") as HTMLElement
 
       await expect.poll(() => root.classList.contains("mobile")).toBe(true)
       expect(root.classList.contains("portrait")).toBe(true)
       expect(getComputedStyle(header).display).toBe("none")
       expect(getComputedStyle(transformWrapper).display).toBe("none")
-      expect(main.getBoundingClientRect().top).toBe(0)
-      expect(pointsSection.getBoundingClientRect().top).toBeGreaterThan(main.getBoundingClientRect().bottom)
-      expect(main.querySelectorAll('[role="slider"]')).toHaveLength(4)
+      expect(planeWrapper.getBoundingClientRect().top).toBe(0)
+      expect(pointsSection.getBoundingClientRect().top).toBeGreaterThan(
+        planeWrapper.getBoundingClientRect().bottom,
+      )
+      expect(planeWrapper.querySelectorAll('[role="slider"]')).toHaveLength(4)
 
       await setViewport(874, 402)
       await expect.poll(() => root.classList.contains("portrait")).toBe(false)
@@ -283,8 +287,8 @@ describe("FunctionViewer", () => {
       expect(getComputedStyle(header).display).not.toBe("none")
       expect(Math.round(header.getBoundingClientRect().width)).toBe(260)
       expect(getComputedStyle(transformWrapper).display).toBe("none")
-      expect(main.getBoundingClientRect().left).toBeGreaterThan(header.getBoundingClientRect().right)
-      expect(main.querySelectorAll('[role="slider"]')).toHaveLength(4)
+      expect(planeWrapper.getBoundingClientRect().left).toBeGreaterThan(header.getBoundingClientRect().right)
+      expect(planeWrapper.querySelectorAll('[role="slider"]')).toHaveLength(4)
 
       await screen.unmount()
     },
@@ -406,4 +410,15 @@ describe("FunctionViewer", () => {
       await screen.unmount()
     },
   )
+
+  it("exposes Transform and Points regions without extra header, aside, or main landmarks", async () => {
+    await updateLocationHash("#function-viewer")
+    const screen = await render(<FunctionViewer />)
+
+    await expect.element(screen.getByRole("region", { name: "Transform" })).toBeInTheDocument()
+    await expect.element(screen.getByRole("region", { name: "Points" })).toBeInTheDocument()
+    expect(screen.container.querySelector("header, aside, main")).toBeNull()
+
+    await screen.unmount()
+  })
 })
