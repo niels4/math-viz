@@ -1,0 +1,56 @@
+.style_vars {
+  --space-text: 0.25rem;
+  --space-inline: 0.5rem;
+  --space-inset: 0.75rem;
+  --space-section: 1rem;
+  --space-card: 1.25rem;
+
+  --radius-card: 4px;
+  --radius-card-inset: max(0px, calc(var(--radius-card) - 4px));
+  --radius-pill: 999px;
+  --radius-circle: 50%;
+
+  --font-sans: "Work Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "STIX Two Text", Georgia, "Times New Roman", serif;
+  --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --text-wordmark: 1.5rem;
+  --text-title: 1.25rem;
+  --text-heading: 1.0625rem;
+  --text-body: 1rem;
+  --text-control: 0.875rem;
+  --text-help: 0.8125rem;
+  --text-label: 0.75rem;
+
+  --weight-heading: 700;
+  --weight-strong: 600;
+  --weight-label: 800;
+
+  --tracking-label: 0.08em;
+
+  --shadow-card: 0 6px 18px var(--shadow-color);
+
+  --param-a: var(--ordinal-03);
+  --param-k: var(--ordinal-07);
+  --param-b: var(--ordinal-06);
+  --param-h: var(--ordinal-08);
+
+  --duration-fast: 160ms;
+  --duration-base: 240ms;
+  --duration-slow: 320ms;
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-modal: 300;
+  --z-toast: 400;
+  --z-tooltip: 500;
+
+  --opacity-disabled: 0.5;
+  --opacity-muted: 0.7;
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+}
