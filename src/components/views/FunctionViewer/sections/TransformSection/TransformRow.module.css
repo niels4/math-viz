@@ -1,0 +1,112 @@
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-inset);
+  height: 44px;
+  padding: 0 6px 0 8px;
+  border-radius: var(--radius-card);
+
+  &[data-lit] {
+    background: color-mix(in oklch, var(--ink) 18%, transparent);
+  }
+
+  &[data-lit] .name {
+    color: var(--foreground);
+  }
+
+  &:has([data-mode]) .reset {
+    display: none;
+  }
+}
+
+.ink {
+  &[data-param="a"] {
+    --ink: var(--param-a);
+  }
+
+  &[data-param="k"] {
+    --ink: var(--param-k);
+  }
+
+  &[data-param="b"] {
+    --ink: var(--param-b);
+  }
+
+  &[data-param="h"] {
+    --ink: var(--param-h);
+  }
+}
+
+.chip {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  font: italic 400 19px/24px var(--font-serif);
+  color: var(--background);
+  background: var(--ink);
+  border-radius: var(--radius-card);
+  user-select: none;
+}
+
+.name {
+  flex: 1;
+  font-size: 15px;
+  font-weight: var(--weight-strong);
+  white-space: nowrap;
+  color: var(--foreground-muted);
+}
+
+.flip {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  color: var(--ink);
+  background: var(--background-muted);
+  border: none;
+  border-radius: var(--radius-card);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--secondary);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary) 32%, transparent);
+  }
+
+  &[aria-pressed="true"] {
+    color: var(--background);
+    background: var(--ink);
+  }
+}
+
+.reset_slot {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+.reset {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  color: var(--foreground-muted);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-card);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--foreground);
+    background: var(--secondary);
+  }
+}

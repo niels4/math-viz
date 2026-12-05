@@ -1,0 +1,58 @@
+.ruler {
+  position: absolute;
+  top: calc(100% + var(--space-text));
+  left: 0;
+  right: 0;
+  z-index: 1;
+  padding: var(--space-inline);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  pointer-events: none;
+}
+
+.tape {
+  height: 32px;
+  background: color-mix(in oklch, var(--ink) 18%, transparent);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  pointer-events: none;
+
+  &[data-mode="snap"] {
+    border-color: var(--warning);
+  }
+}
+
+.marks {
+  display: block;
+}
+
+.tick {
+  fill: none;
+  stroke: var(--foreground);
+}
+
+.index {
+  fill: var(--ink);
+}
+
+.chevrons {
+  fill: none;
+  stroke: var(--foreground);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.label,
+.upright_label {
+  fill: var(--foreground);
+  font: 500 12px/1 var(--font-mono);
+  text-anchor: middle;
+}
+
+.upright_label {
+  text-anchor: start;
+  dominant-baseline: central;
+}

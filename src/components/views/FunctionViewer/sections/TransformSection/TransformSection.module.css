@@ -1,0 +1,39 @@
+.rows {
+  anchor-name: --transform-rows;
+}
+
+.rule {
+  height: 1px;
+  margin: var(--space-inline);
+  background: var(--background-muted);
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.reset_all {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  padding: 2px 4px;
+  font: 600 13px/15px var(--font-sans);
+  color: var(--foreground-muted);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-card);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--foreground);
+    background: var(--secondary);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary) 32%, transparent);
+  }
+}
