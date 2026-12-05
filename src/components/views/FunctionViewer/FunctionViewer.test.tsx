@@ -1,0 +1,212 @@
+import { getDefaultStore } from "jotai"
+import { afterEach, describe, expect, it } from "vitest"
+
+import { act, isBrowser, render, updateLocationHash } from "#test"
+
+import { FunctionViewer } from "./FunctionViewer"
+import { hoverAtom, litAtom, pDraggingAtom, qXAtom } from "./state/state"
+
+import styleVars from "#src/style/style_vars.module.css"
+
+const makeCanvasPointerEvent = (
+  type: string,
+  canvas: HTMLCanvasElement,
+  offsetX: number,
+  offsetY: number,
+  pointerId = 1,
+): PointerEvent => {
+  const rect = canvas.getBoundingClientRect()
+  const Ctor = typeof PointerEvent === "function" ? PointerEvent : MouseEvent
+  const event = new Ctor(type, {
+    bubbles: true,
+    cancelable: true,
+    clientX: rect.left + canvas.clientLeft + offsetX,
+    clientY: rect.top + canvas.clientTop + offsetY,
+    button: 0,
+  }) as PointerEvent
+  Object.defineProperty(event, "offsetX", { value: offsetX, configurable: true })
+  Object.defineProperty(event, "offsetY", { value: offsetY, configurable: true })
+  Object.defineProperty(event, "pointerId", { value: pointerId, configurable: true })
+  Object.defineProperty(event, "pointerType", { value: "mouse", configurable: true })
+  return event
+}
+
+const setViewport = async (width: number, height: number) => {
+  if (isBrowser()) {
+    const { page } = await import("vitest/browser")
+    await page.viewport(width, height)
+  } else {
+    Object.defineProperty(window, "innerWidth", { value: width, configurable: true })
+    Object.defineProperty(window, "innerHeight", { value: height, configurable: true })
+  }
+  await act(() => {
+    window.dispatchEvent(new Event("resize"))
+  })
+}
+
+afterEach(async () => {
+  const store = getDefaultStore()
+  store.set(hoverAtom, ["a"], false)
+  store.set(hoverAtom, ["b"], false)
+  store.set(hoverAtom, ["h"], false)
+  store.set(hoverAtom, ["k"], false)
+  store.set(hoverAtom, ["h", "k"], false)
+  store.set(hoverAtom, ["a", "b"], false)
+  store.set(pDraggingAtom, false)
+  store.set(qXAtom, null)
+  await updateLocationHash("")
+})
+
+describe("FunctionViewer", () => {
+  it("renders desktop header, sidebar cards, and plane, and cross-highlights rows with readout terms", async () => {
+    await setViewport(1440, 900)
+    await updateLocationHash("#function-viewer?func=x2&a=2&h=1&k=-3")
+    const screen = await render(
+      <div className={styleVars.style_vars}>
+        <FunctionViewer />
+      </div>,
+    )
+    const root = screen.container.querySelector('[data-testid="function-viewer-view"]') as HTMLDivElement
+
+    expect(root.classList.contains("mobile")).toBe(false)
+    expect(root.classList.contains("portrait")).toBe(false)
+    await expect.element(screen.getByRole("heading", { name: "Function Viewer" })).toBeVisible()
+    await expect.element(screen.getByRole("heading", { name: "Transform" })).toBeVisible()
+    await expect.element(screen.getByRole("heading", { name: "Points" })).toBeVisible()
+    expect(screen.container.querySelector("canvas")).not.toBeNull()
+
+    const rowA = screen.container.querySelector('[data-param="a"]') as HTMLDivElement
+    await act(() => {
+      rowA.dispatchEvent(new PointerEvent("pointerover", { bubbles: true }))
+    })
+    await expect.poll(() => getDefaultStore().get(litAtom)).toEqual(["a"])
+    expect(rowA.hasAttribute("data-lit")).toBe(true)
+
+    const litTerms = screen.container.querySelectorAll('span[data-lit][data-param="a"]')
+    expect(litTerms.length).toBeGreaterThan(0)
+
+    await act(() => {
+      rowA.dispatchEvent(new PointerEvent("pointerout", { bubbles: true }))
+    })
+    await expect.poll(() => getDefaultStore().get(litAtom)).toEqual([])
+    expect(rowA.hasAttribute("data-lit")).toBe(false)
+
+    await screen.unmount()
+  })
+
+  it("syncs P input with URL and updates P readout", async () => {
+    await setViewport(1440, 900)
+    await updateLocationHash("#function-viewer?func=x2&a=2&h=1&k=-3&p=2")
+    const screen = await render(
+      <div className={styleVars.style_vars}>
+        <FunctionViewer />
+      </div>,
+    )
+
+    const pInput = screen.container.querySelector('input[aria-label="x of P, value"]') as HTMLInputElement
+    await expect.poll(() => pInput.value).toBe("2.00")
+
+    await act(() => {
+      pInput.focus()
+    })
+    await act(() => {
+      pInput.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true }))
+    })
+    await expect.poll(() => pInput.value).toBe("2.01")
+    await expect.poll(() => window.location.hash).toContain("p=2.01")
+
+    await screen.unmount()
+  })
+
+  it.runIf(isBrowser())(
+    "lays out desktop 360px sidebar and plane, and handles plane drags and Q hover",
+    async () => {
+      await setViewport(1440, 900)
+      await updateLocationHash("#function-viewer?func=x2&a=2&h=1&k=-3&p=-1.5")
+      const screen = await render(
+        <div className={styleVars.style_vars}>
+          <FunctionViewer />
+        </div>,
+      )
+
+      const sidebar = screen.container.querySelector("aside") as HTMLElement
+      const canvas = screen.container.querySelector("canvas") as HTMLCanvasElement
+
+      await expect.poll(() => Math.round(sidebar.getBoundingClientRect().width)).toBe(360)
+      const sidebarStyle = getComputedStyle(sidebar)
+      expect(sidebarStyle.marginTop).toBe("0px")
+      expect(sidebarStyle.marginLeft).toBe("0px")
+      expect(canvas.getBoundingClientRect().left).toBeGreaterThan(sidebar.getBoundingClientRect().right)
+
+      const rect = canvas.getBoundingClientRect()
+      const originX = rect.width / 2
+      const originY = rect.height / 2
+      const pxPerUnit = 50
+
+      const shiftX = originX + 1 * pxPerUnit
+      const shiftY = originY - -3 * pxPerUnit
+
+      await act(() => {
+        canvas.dispatchEvent(makeCanvasPointerEvent("pointermove", canvas, shiftX, shiftY))
+      })
+      await expect.poll(() => getDefaultStore().get(litAtom)).toEqual(["h", "k"])
+
+      await act(() => {
+        canvas.dispatchEvent(makeCanvasPointerEvent("pointerdown", canvas, shiftX, shiftY))
+      })
+      await act(() => {
+        canvas.dispatchEvent(makeCanvasPointerEvent("pointermove", canvas, shiftX + 50, shiftY - 50))
+      })
+      await act(() => {
+        window.dispatchEvent(makeCanvasPointerEvent("pointerup", canvas, shiftX + 50, shiftY - 50))
+      })
+      await expect.poll(() => window.location.hash).toContain("h=2")
+      await expect.poll(() => window.location.hash).toContain("k=-2")
+
+      const scaleX = originX + 3 * pxPerUnit
+      const scaleY = originY
+      await act(() => {
+        canvas.dispatchEvent(makeCanvasPointerEvent("pointerdown", canvas, scaleX, scaleY))
+      })
+      await act(() => {
+        canvas.dispatchEvent(makeCanvasPointerEvent("pointermove", canvas, scaleX + 50, scaleY - 50))
+      })
+      await act(() => {
+        window.dispatchEvent(makeCanvasPointerEvent("pointerup", canvas, scaleX + 50, scaleY - 50))
+      })
+      await expect.poll(() => window.location.hash).toContain("b=2")
+      await expect.poll(() => window.location.hash).toContain("a=3")
+
+      await updateLocationHash("#function-viewer?func=x2&a=2&h=1&k=-3&p=2")
+      await expect.poll(() => window.location.hash).toContain("p=2")
+      const pX = originX + 2 * pxPerUnit
+      const pY = originY - -1 * pxPerUnit
+      await act(() => {
+        canvas.dispatchEvent(makeCanvasPointerEvent("pointerdown", canvas, pX, pY))
+      })
+      expect(getDefaultStore().get(pDraggingAtom)).toBe(true)
+      await act(() => {
+        canvas.dispatchEvent(makeCanvasPointerEvent("pointermove", canvas, pX + 20, pY))
+      })
+      await act(() => {
+        window.dispatchEvent(makeCanvasPointerEvent("pointerup", canvas, pX + 20, pY))
+      })
+      expect(getDefaultStore().get(pDraggingAtom)).toBe(false)
+      await expect.poll(() => window.location.hash).toContain("p=2.4")
+
+      const emptyX = originX
+      const emptyY = originY - 2 * pxPerUnit
+      await act(() => {
+        canvas.dispatchEvent(makeCanvasPointerEvent("pointermove", canvas, emptyX, emptyY))
+      })
+      await expect.poll(() => getDefaultStore().get(qXAtom)).toBe(0)
+
+      await act(() => {
+        canvas.dispatchEvent(new PointerEvent("pointerout", { bubbles: true }))
+      })
+      await expect.poll(() => getDefaultStore().get(qXAtom)).toBeNull()
+
+      await screen.unmount()
+    },
+  )
+})

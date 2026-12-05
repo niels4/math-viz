@@ -1,5 +1,5 @@
-const FunctionViewerPage = () => {
-  return <div data-testid="function-viewer-view">Function Viewer</div>
-}
+import { FunctionViewer } from "#src/components/views/FunctionViewer/FunctionViewer"
+
+const FunctionViewerPage = () => <FunctionViewer />
 
 export default FunctionViewerPage

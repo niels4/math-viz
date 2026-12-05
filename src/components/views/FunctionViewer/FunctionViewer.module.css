@@ -1,0 +1,46 @@
+.page {
+  padding: var(--space-section);
+  height: 100dvh;
+  width: 100dvw;
+  display: grid;
+  gap: var(--space-inset);
+  grid-template-columns: 360px minmax(0, 1fr);
+  grid-template-rows: max-content minmax(0, 1fr);
+  grid-template-areas:
+    "header header"
+    "sidebar plane";
+}
+
+.header {
+  grid-area: header;
+  min-width: 0;
+}
+
+.sidebar {
+  grid-area: sidebar;
+  margin: 0;
+  overflow: scroll;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-inset);
+}
+
+.function_selector {
+  grid-area: function;
+}
+
+.transform_section {
+  grid-area: transform;
+}
+
+.points_section {
+  grid-area: points;
+}
+
+.plane_wrapper {
+  grid-area: plane;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}

@@ -1,0 +1,78 @@
+import { useAtom, useAtomValue } from "jotai"
+import { useCallback } from "react"
+
+import { useQueryParam } from "#src/components/router/queryParamAtom"
+import { CartesianPlane } from "#src/components/views/CartesianPlane/CartesianPlane"
+import type { PlotMarker, PlotPoint } from "#src/components/views/CartesianPlane/draw/drawCartesianPlane"
+import { usePlotCurves } from "#src/components/views/CartesianPlane/hooks/usePlotCurves"
+import { formatNumber } from "#src/util/format"
+
+import { quantize } from "../sections/PointsSection/format"
+import { baseFunctions, unitX } from "../state/baseFunctions"
+import { aParam, bParam, funcParam, hParam, kParam, pParam } from "../state/queryParams"
+import { litAtom, pDraggingAtom, qXAtom } from "../state/state"
+import { type Transform, transformCurves, transformed, transformLines } from "./transformCurves"
+import { usePointHandle } from "./usePointHandle"
+import { useTransformHandles } from "./useTransformHandles"
+
+const coords = (point: PlotPoint): string => `(${formatNumber(point.x)}, ${formatNumber(point.y)})`
+
+export const Plot = () => {
+  const [func] = useQueryParam(funcParam)
+  const [a] = useQueryParam(aParam)
+  const [b] = useQueryParam(bParam)
+  const [h] = useQueryParam(hParam)
+  const [k] = useQueryParam(kParam)
+  const [p] = useQueryParam(pParam)
+  const lit = useAtomValue(litAtom)
+  const pDragging = useAtomValue(pDraggingAtom)
+  const [qX, setQX] = useAtom(qXAtom)
+
+  const shown: Transform = { a, b, h, k }
+  const base = baseFunctions[func]
+  const curves = transformCurves(usePlotCurves(base), shown)
+  const handles = useTransformHandles(shown)
+  const lines = transformLines(lit, base, unitX[func], shown)
+  const pHandlers = usePointHandle()
+
+  const f = transformed(base, shown)
+  const pPoint: PlotPoint = { x: p, y: f(p) }
+  const markers: PlotMarker[] = [
+    {
+      point: pPoint,
+      ink: "ordinal05",
+      label: { name: "P", coords: coords(pPoint) },
+      dropLines: pDragging,
+      handlers: pHandlers,
+    },
+  ]
+
+  if (qX !== null) {
+    const qPoint: PlotPoint = { x: qX, y: f(qX) }
+    markers.push({
+      point: qPoint,
+      ink: "ordinal02",
+      shape: "ring",
+      label: { name: "Q", coords: coords(qPoint) },
+      dropLines: true,
+      guide: true,
+    })
+  }
+
+  const handleHoverPoint = useCallback(
+    (point: PlotPoint | null) => {
+      setQX(point === null ? null : quantize(point.x))
+    },
+    [setQX],
+  )
+
+  return (
+    <CartesianPlane
+      curves={curves}
+      handles={handles}
+      lines={lines}
+      markers={markers}
+      onHoverPoint={handleHoverPoint}
+    />
+  )
+}
