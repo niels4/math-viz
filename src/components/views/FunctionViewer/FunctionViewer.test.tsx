@@ -1,12 +1,52 @@
 import { getDefaultStore } from "jotai"
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { act, isBrowser, render, updateLocationHash } from "#test"
+import { act, isBrowser, render, toElement, updateLocationHash } from "#test"
 
 import { FunctionViewer } from "./FunctionViewer"
-import { hoverAtom, litAtom, pDraggingAtom, qXAtom } from "./state/state"
+import { hoverAtom, jumpsAtom, litAtom, pDraggingAtom, qXAtom } from "./state/state"
 
 import styleVars from "#src/style/style_vars.module.css"
+
+const mockReducedMotion = (reduced: boolean) => {
+  vi.spyOn(window, "matchMedia").mockImplementation(
+    (query) =>
+      ({
+        matches: reduced && query === "(prefers-reduced-motion: reduce)",
+        media: query,
+        onchange: null,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        dispatchEvent: () => false,
+      }) as unknown as MediaQueryList,
+  )
+}
+
+const mockAnimationFrames = () => {
+  let nextId = 1
+  const callbacks = new Map<number, FrameRequestCallback>()
+
+  vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => {
+    const id = nextId++
+    callbacks.set(id, cb)
+    return id
+  })
+  vi.spyOn(window, "cancelAnimationFrame").mockImplementation((id) => {
+    callbacks.delete(id)
+  })
+
+  const runFrame = async (timestamp: number) => {
+    const entries = [...callbacks.entries()]
+    callbacks.clear()
+    await act(() => {
+      for (const [, cb] of entries) {
+        cb(timestamp)
+      }
+    })
+  }
+
+  return { runFrame, pendingCount: () => callbacks.size }
+}
 
 const makeCanvasPointerEvent = (
   type: string,
@@ -54,6 +94,8 @@ afterEach(async () => {
   store.set(hoverAtom, ["a", "b"], false)
   store.set(pDraggingAtom, false)
   store.set(qXAtom, null)
+  store.set(jumpsAtom, [])
+  vi.restoreAllMocks()
   await updateLocationHash("")
 })
 
@@ -243,6 +285,123 @@ describe("FunctionViewer", () => {
       expect(getComputedStyle(transformWrapper).display).toBe("none")
       expect(main.getBoundingClientRect().left).toBeGreaterThan(header.getBoundingClientRect().right)
       expect(main.querySelectorAll('[role="slider"]')).toHaveLength(4)
+
+      await screen.unmount()
+    },
+  )
+
+  it("runs curve switch and flip spring animations via requestAnimationFrame", async () => {
+    mockReducedMotion(false)
+    const { runFrame, pendingCount } = mockAnimationFrames()
+    const firstFrameMs = 1000 / 60
+
+    await setViewport(1440, 900)
+    await updateLocationHash("#function-viewer?func=x2&a=2")
+    const screen = await render(
+      <div className={styleVars.style_vars}>
+        <FunctionViewer />
+      </div>,
+    )
+
+    const aInput = toElement(screen.getByLabelText("y scale")) as HTMLInputElement
+    await expect.poll(() => aInput.value).toBe("2.00")
+    if (pendingCount() > 0) {
+      await runFrame(0)
+      await runFrame(1000)
+    }
+    expect(pendingCount()).toBe(0)
+
+    const flipBtn = toElement(screen.getByRole("button", { name: "Flip upside down" })) as HTMLButtonElement
+    await act(() => {
+      flipBtn.click()
+    })
+
+    await expect.poll(() => aInput.value).toBe("−2.00")
+    await expect.poll(() => window.location.hash).toContain("a=-2")
+    expect(pendingCount()).toBe(1)
+
+    await runFrame(1100)
+    await runFrame(1100 + 200 - firstFrameMs)
+    expect(pendingCount()).toBe(1)
+
+    await runFrame(1100 + 1000)
+    expect(pendingCount()).toBe(0)
+
+    const sinRadio = screen.container.querySelector('input[name="func"][value="sinx"]') as HTMLInputElement
+    await act(() => {
+      sinRadio.click()
+    })
+
+    await expect.poll(() => window.location.hash).toContain("func=sinx")
+    expect(pendingCount()).toBe(1)
+
+    await runFrame(2200)
+    await runFrame(2200 + 900)
+    expect(pendingCount()).toBe(0)
+
+    await screen.unmount()
+  })
+
+  it.runIf(isBrowser())(
+    "springs the plane scale handle across 1000 ms while the value box flips immediately",
+    async () => {
+      mockReducedMotion(false)
+      const { runFrame, pendingCount } = mockAnimationFrames()
+
+      await setViewport(1440, 900)
+      await updateLocationHash("#function-viewer?func=x2&a=2")
+      const screen = await render(
+        <div className={styleVars.style_vars}>
+          <FunctionViewer />
+        </div>,
+      )
+
+      const canvas = screen.container.querySelector("canvas") as HTMLCanvasElement
+      const aInput = toElement(screen.getByLabelText("y scale")) as HTMLInputElement
+      await expect.poll(() => aInput.value).toBe("2.00")
+      if (pendingCount() > 0) {
+        await runFrame(0)
+        await runFrame(1000)
+      }
+      expect(pendingCount()).toBe(0)
+
+      const rect = canvas.getBoundingClientRect()
+      const originX = rect.width / 2
+      const originY = rect.height / 2
+      const pxPerUnit = 50
+
+      const flipBtn = toElement(screen.getByRole("button", { name: "Flip upside down" })) as HTMLButtonElement
+      await act(() => {
+        flipBtn.click()
+      })
+
+      await expect.poll(() => aInput.value).toBe("−2.00")
+      expect(pendingCount()).toBe(1)
+
+      await act(() => {
+        canvas.dispatchEvent(
+          makeCanvasPointerEvent("pointermove", canvas, originX + pxPerUnit, originY - 2 * pxPerUnit),
+        )
+      })
+      await expect.poll(() => getDefaultStore().get(litAtom)).toEqual(["a", "b"])
+
+      await act(() => {
+        canvas.dispatchEvent(
+          makeCanvasPointerEvent("pointermove", canvas, originX + pxPerUnit, originY + 2 * pxPerUnit),
+        )
+      })
+      await expect.poll(() => getDefaultStore().get(litAtom)).toEqual([])
+
+      await runFrame(1100)
+      await runFrame(1100 + 1000)
+      expect(pendingCount()).toBe(0)
+
+      await act(() => {
+        canvas.dispatchEvent(
+          makeCanvasPointerEvent("pointermove", canvas, originX + pxPerUnit, originY + 2 * pxPerUnit),
+        )
+      })
+      await expect.poll(() => getDefaultStore().get(litAtom)).toEqual(["a", "b"])
 
       await screen.unmount()
     },

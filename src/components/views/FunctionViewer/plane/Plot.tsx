@@ -14,6 +14,7 @@ import { litAtom, pDraggingAtom, qXAtom } from "../state/state"
 import { type Transform, transformCurves, transformed, transformLines } from "./transformCurves"
 import { TransformTags } from "./TransformTags"
 import { usePointHandle } from "./usePointHandle"
+import { useShownTransform } from "./useShownTransform"
 import { useTransformHandles } from "./useTransformHandles"
 
 const coords = (point: PlotPoint): string => `(${formatNumber(point.x)}, ${formatNumber(point.y)})`
@@ -29,7 +30,7 @@ export const Plot = () => {
   const pDragging = useAtomValue(pDraggingAtom)
   const [qX, setQX] = useAtom(qXAtom)
 
-  const shown: Transform = { a, b, h, k }
+  const shown: Transform = useShownTransform({ a, b, h, k })
   const base = baseFunctions[func]
   const curves = transformCurves(usePlotCurves(base), shown)
   const handles = useTransformHandles(shown)
