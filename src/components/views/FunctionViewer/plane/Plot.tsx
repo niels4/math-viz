@@ -12,6 +12,7 @@ import { baseFunctions, unitX } from "../state/baseFunctions"
 import { aParam, bParam, funcParam, hParam, kParam, pParam } from "../state/queryParams"
 import { litAtom, pDraggingAtom, qXAtom } from "../state/state"
 import { type Transform, transformCurves, transformed, transformLines } from "./transformCurves"
+import { TransformTags } from "./TransformTags"
 import { usePointHandle } from "./usePointHandle"
 import { useTransformHandles } from "./useTransformHandles"
 
@@ -73,6 +74,7 @@ export const Plot = () => {
       lines={lines}
       markers={markers}
       onHoverPoint={handleHoverPoint}
+      overlay={<TransformTags />}
     />
   )
 }

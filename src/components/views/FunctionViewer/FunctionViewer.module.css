@@ -44,3 +44,34 @@
   position: relative;
   overflow: hidden;
 }
+
+.page:global(.mobile) {
+  padding: 0;
+  grid-template-columns: 260px minmax(0, 1fr);
+  grid-template-rows: max-content minmax(0, 1fr);
+  grid-template-areas:
+    "header plane"
+    "sidebar plane";
+
+  & .transform_section {
+    display: none;
+  }
+}
+
+.page:global(.mobile.portrait) {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) max-content max-content;
+  grid-template-areas:
+    "plane"
+    "function"
+    "points";
+
+  & .transform_section,
+  & .header {
+    display: none;
+  }
+
+  & .sidebar {
+    display: contents;
+  }
+}

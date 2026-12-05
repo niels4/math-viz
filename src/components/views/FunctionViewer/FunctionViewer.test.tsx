@@ -209,4 +209,42 @@ describe("FunctionViewer", () => {
       await screen.unmount()
     },
   )
+
+  it.runIf(isBrowser())(
+    "switches to phone portrait and phone landscape layouts with plane tags",
+    async () => {
+      await setViewport(402, 874)
+      await updateLocationHash("#function-viewer?func=x2&a=2&h=1&k=-3")
+      const screen = await render(
+        <div className={styleVars.style_vars}>
+          <FunctionViewer />
+        </div>,
+      )
+
+      const root = screen.container.querySelector('[data-testid="function-viewer-view"]') as HTMLDivElement
+      const header = screen.container.querySelector("header") as HTMLElement
+      const transformWrapper = screen.container.querySelector("aside > div:nth-child(2)") as HTMLElement
+      const main = screen.container.querySelector("main") as HTMLElement
+      const pointsSection = screen.container.querySelector("aside > section") as HTMLElement
+
+      await expect.poll(() => root.classList.contains("mobile")).toBe(true)
+      expect(root.classList.contains("portrait")).toBe(true)
+      expect(getComputedStyle(header).display).toBe("none")
+      expect(getComputedStyle(transformWrapper).display).toBe("none")
+      expect(main.getBoundingClientRect().top).toBe(0)
+      expect(pointsSection.getBoundingClientRect().top).toBeGreaterThan(main.getBoundingClientRect().bottom)
+      expect(main.querySelectorAll('[role="slider"]')).toHaveLength(4)
+
+      await setViewport(874, 402)
+      await expect.poll(() => root.classList.contains("portrait")).toBe(false)
+      expect(root.classList.contains("mobile")).toBe(true)
+      expect(getComputedStyle(header).display).not.toBe("none")
+      expect(Math.round(header.getBoundingClientRect().width)).toBe(260)
+      expect(getComputedStyle(transformWrapper).display).toBe("none")
+      expect(main.getBoundingClientRect().left).toBeGreaterThan(header.getBoundingClientRect().right)
+      expect(main.querySelectorAll('[role="slider"]')).toHaveLength(4)
+
+      await screen.unmount()
+    },
+  )
 })
