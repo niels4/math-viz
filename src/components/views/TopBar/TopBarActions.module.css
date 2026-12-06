@@ -17,10 +17,11 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-circle);
   cursor: pointer;
+  scale: 1;
   transition:
     border-color var(--duration-fast) var(--ease-out),
     background var(--duration-fast) var(--ease-out),
-    transform var(--duration-fast) var(--ease-out);
+    scale var(--duration-fast) var(--ease-out);
 
   &:hover {
     border-color: var(--primary);
@@ -28,7 +29,10 @@
 
   &:active {
     border-color: var(--primary);
-    transform: scale(0.94);
+
+    @media (prefers-reduced-motion: no-preference) {
+      scale: 0.94;
+    }
   }
 
   &:focus-visible {

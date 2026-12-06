@@ -112,6 +112,10 @@ describe("SettingsMenu", () => {
       const screen = await render(<ThemedSettingsHost />)
 
       await screen.getByRole("button", { name: "Settings" }).click()
+      const menu = document.getElementById(
+        toElement(screen.getByRole("button", { name: "Settings" })).getAttribute("popovertarget")!,
+      )!
+      await Promise.allSettled(menu.getAnimations().map((animation) => animation.finished))
       await expect.element(screen.getByRole("radio", { name: "System" })).toBeChecked()
       await expect.element(screen.getByText("Your system is dark right now.")).toBeInTheDocument()
       await expect.element(screen.getByText("dark theme")).toBeInTheDocument()
@@ -188,6 +192,7 @@ describe("SettingsMenu", () => {
 
       await screen.getByRole("button", { name: "Settings" }).click()
       await expect.poll(() => menu.matches(":popover-open")).toBe(true)
+      await Promise.allSettled(menu.getAnimations().map((animation) => animation.finished))
       await expect.poll(() => getComputedStyle(menu).pointerEvents).toBe("all")
       expect(getComputedStyle(menu).display).toBe("flex")
 
@@ -290,6 +295,81 @@ describe("SettingsMenu", () => {
       expect(menu.scrollTop).toBeGreaterThan(0)
       const devRect = toElement(screen.getByRole("link", { name: "Developer pages" })).getBoundingClientRect()
       expect(devRect.bottom).toBeLessThanOrEqual(300 - 8 + 1)
+    },
+  )
+
+  it.runIf(isBrowser())(
+    "fades open and closed via opacity with allow-discrete, no scale or translate jank, and a shorter reduced-motion fade",
+    async () => {
+      const { page, userEvent } = await import("vitest/browser")
+      await page.viewport(1440, 900)
+
+      const screen = await render(<ThemedSettingsHost />)
+      const gear = toElement(screen.getByRole("button", { name: "Settings" }))
+      const menu = document.getElementById(gear.getAttribute("popovertarget")!)!
+
+      const closedStyle = getComputedStyle(menu)
+      expect(closedStyle.display).toBe("none")
+      expect(closedStyle.pointerEvents).toBe("none")
+      expect(closedStyle.opacity).toBe("0")
+      expect(closedStyle.scale).toBe("none")
+      expect(closedStyle.translate).toBe("none")
+      expect(closedStyle.transitionProperty).toBe("opacity, display, overlay")
+      expect(closedStyle.transitionDuration).toBe("0.15s")
+      expect(closedStyle.transitionBehavior.split(",").every((v) => v.trim() === "allow-discrete")).toBe(true)
+
+      const collectRules = (rules: CSSRuleList): CSSRule[] => {
+        const out: CSSRule[] = []
+        for (const rule of Array.from(rules)) {
+          out.push(rule)
+          if ("cssRules" in rule) {
+            out.push(...collectRules((rule as CSSGroupingRule).cssRules))
+          }
+        }
+        return out
+      }
+      const allRules = Array.from(document.styleSheets).flatMap((sheet) => collectRules(sheet.cssRules))
+      const reduceMediaRules = allRules.filter(
+        (rule): rule is CSSMediaRule =>
+          rule instanceof CSSMediaRule &&
+          rule.conditionText.includes("prefers-reduced-motion") &&
+          rule.conditionText.includes("reduce"),
+      )
+      const reducedMenuRule = reduceMediaRules
+        .flatMap((media) => Array.from(media.cssRules))
+        .find(
+          (rule): rule is CSSStyleRule =>
+            rule instanceof CSSStyleRule &&
+            (rule.selectorText === "&" || menu.matches(rule.selectorText)) &&
+            rule.style.transitionDuration === "80ms",
+        )
+      expect(reducedMenuRule).toBeDefined()
+
+      await screen.getByRole("button", { name: "Settings" }).click()
+      await expect.poll(() => menu.matches(":popover-open")).toBe(true)
+
+      const activeProps = menu
+        .getAnimations()
+        .map((anim) => ("transitionProperty" in anim ? (anim as CSSTransition).transitionProperty : ""))
+      expect(activeProps.every((prop) => prop === "opacity")).toBe(true)
+
+      const openStyle = getComputedStyle(menu)
+      expect(openStyle.display).toBe("flex")
+      expect(openStyle.pointerEvents).toBe("all")
+      expect(openStyle.scale).toBe("none")
+      expect(openStyle.translate).toBe("none")
+      expect(openStyle.transitionDuration).toBe("0.12s")
+
+      await Promise.allSettled(menu.getAnimations().map((anim) => anim.finished))
+      const settledStyle = getComputedStyle(menu)
+      expect(settledStyle.opacity).toBe("1")
+      expect(settledStyle.scale).toBe("none")
+      expect(settledStyle.translate).toBe("none")
+
+      await userEvent.keyboard("{Escape}")
+      await expect.poll(() => menu.matches(":popover-open")).toBe(false)
+      await expect.poll(() => getComputedStyle(menu).display).toBe("none")
+      expect(getComputedStyle(menu).pointerEvents).toBe("none")
     },
   )
 })

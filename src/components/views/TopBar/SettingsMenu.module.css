@@ -20,16 +20,11 @@
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
   box-sizing: border-box;
-  transform-origin: top right;
   opacity: 0;
-  scale: 0.95;
-  translate: 0 -5px;
-  transition:
-    opacity var(--duration-fast) var(--ease-out),
-    scale var(--duration-fast) var(--ease-out),
-    translate var(--duration-fast) var(--ease-out),
-    display var(--duration-fast) allow-discrete,
-    overlay var(--duration-fast) allow-discrete;
+  transition-property: opacity, display, overlay;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-out);
+  transition-behavior: allow-discrete;
 
   &:not(:popover-open) {
     display: none;
@@ -37,15 +32,19 @@
 
   &:popover-open {
     opacity: 1;
-    scale: 1;
-    translate: 0;
     pointer-events: all;
+    transition-duration: 120ms;
 
     @starting-style {
       opacity: 0;
-      scale: 0.95;
-      translate: 0 -5px;
     }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings_menu,
+  .settings_menu:popover-open {
+    transition-duration: 80ms;
   }
 }
 
@@ -56,7 +55,6 @@
   max-height: calc(100% - 2 * var(--space-inline));
   overflow-y: auto;
   overscroll-behavior: contain;
-  transform-origin: top left;
 
   & > * {
     flex-shrink: 0;
