@@ -42,9 +42,9 @@ MathViz is an interactive mathematics visualization web application built with R
   - Any import crossing outside that view folder uses package subpath imports (`#src/*`, `#generated/*`, or `#test`).
 - **Router and URL state**:
   - Route files under `src/pages/` follow `^[a-z0-9](-?[a-z0-9])*\.page\.tsx$` (aside from `_root.page.tsx` and `_not_found.page.tsx`). Run `npm run generate` whenever pages change.
-  - URL-persisted state uses `queryParamAtom` (`src/components/router/queryParamAtom.ts`), which owns debounce, flush, and value equality. Keep `router-hooks.ts` low-level (`history.replaceState` for param writes; listeners fire only when raw URL text for that key changes).
+  - URL-persisted state uses `queryParamAtom` (`src/components/router/queryParamAtom.ts`), which owns debounce, flush, and value equality. Define `queryParamAtom` bindings in `src/pages/*.page.tsx` and pass them down to view components as a typed `ParamDef` object; views and subcomponents consume them via `useParam` (or `localParam` fallbacks) and never define global query parameters directly. Keep `router-hooks.ts` low-level (`history.replaceState` for param writes; listeners fire only when raw URL text for that key changes).
 - **Shared view state**:
-  - Non-URL shared view state lives in Jotai atoms in `<View>/state/state.ts` (beside `<View>/state/queryParams.ts` when URL params exist).
+  - Non-URL shared view state lives in Jotai atoms in `<View>/state/state.ts`; page-passed parameters flow down via props or view-local context.
   - Each constant or token lives in one place; never duplicate values across files or CSS rules.
 - **Canvas plane**:
   - Every interactive plane object is a `PlotHandle` or `PlotMarker` with `handlers`. `useMouseHandles` owns hover, drag, pointer capture, and cursor state for all of them.

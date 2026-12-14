@@ -1,7 +1,7 @@
-import { useAtom, useAtomValue } from "jotai"
-import { useCallback } from "react"
+import { useAtom, useAtomValue, useSetAtom } from "jotai"
+import { useCallback, useMemo } from "react"
 
-import { useQueryParam } from "#src/components/router/queryParamAtom"
+import { useParam } from "#src/components/router/queryParamAtom"
 import { CartesianPlane } from "#src/components/views/CartesianPlane/CartesianPlane"
 import type { PlotMarker, PlotPoint } from "#src/components/views/CartesianPlane/draw/drawCartesianPlane"
 import { usePlotCurves } from "#src/components/views/CartesianPlane/hooks/usePlotCurves"
@@ -9,8 +9,8 @@ import { formatNumber } from "#src/util/format"
 
 import { quantize } from "../sections/PointsSection/format"
 import { baseFunctions, unitX } from "../state/baseFunctions"
-import { aParam, bParam, funcParam, hParam, kParam, pParam } from "../state/queryParams"
-import { litAtom, pDraggingAtom, qXAtom } from "../state/state"
+import { useFunctionViewerParams } from "../state/paramsContext"
+import { litAtom, pDraggingAtom, qXAtom, visibleRangeAtom } from "../state/state"
 import { type Transform, transformCurves, transformed, transformLines } from "./transformCurves"
 import { TransformTags } from "./TransformTags"
 import { usePointHandle } from "./usePointHandle"
@@ -20,15 +20,21 @@ import { useTransformHandles } from "./useTransformHandles"
 const coords = (point: PlotPoint): string => `(${formatNumber(point.x)}, ${formatNumber(point.y)})`
 
 export const Plot = () => {
-  const [func] = useQueryParam(funcParam)
-  const [a] = useQueryParam(aParam)
-  const [b] = useQueryParam(bParam)
-  const [h] = useQueryParam(hParam)
-  const [k] = useQueryParam(kParam)
-  const [p] = useQueryParam(pParam)
+  const params = useFunctionViewerParams()
+  const [func] = useParam(params.func)
+  const [a] = useParam(params.a)
+  const [b] = useParam(params.b)
+  const [h] = useParam(params.h)
+  const [k] = useParam(params.k)
+  const [p] = useParam(params.p)
   const lit = useAtomValue(litAtom)
   const pDragging = useAtomValue(pDraggingAtom)
   const [qX, setQX] = useAtom(qXAtom)
+  const setVisibleRange = useSetAtom(visibleRangeAtom)
+  const camera = useMemo(
+    () => ({ center: params.center, scale: params.scale }),
+    [params.center, params.scale],
+  )
 
   const shown: Transform = useShownTransform({ a, b, h, k })
   const base = baseFunctions[func]
@@ -70,6 +76,8 @@ export const Plot = () => {
 
   return (
     <CartesianPlane
+      camera={camera}
+      onVisibleRangeChange={setVisibleRange}
       curves={curves}
       handles={handles}
       lines={lines}

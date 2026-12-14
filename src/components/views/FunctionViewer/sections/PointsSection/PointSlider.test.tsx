@@ -1,12 +1,12 @@
 import { getDefaultStore } from "jotai"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { centerParam, scaleParam } from "#src/components/views/CartesianPlane/queryParams"
-import { planeSizeAtom } from "#src/components/views/CartesianPlane/state"
-import { act, isBrowser, render, selectionMayStart, toElement, updateLocationHash } from "#test"
+import { computeVisibleRange } from "#src/components/views/CartesianPlane/state"
+import { act, isBrowser, render, selectionMayStart, toElement } from "#test"
 
-import { pParam } from "../../state/queryParams"
-import { pDraggingAtom } from "../../state/state"
+import { FunctionViewerParamsProvider } from "../../state/FunctionViewerParamsProvider"
+import { createLocalFunctionViewerParams } from "../../state/paramsContext"
+import { pDraggingAtom, visibleRangeAtom } from "../../state/state"
 import { PointSlider } from "./PointSlider"
 
 const store = getDefaultStore()
@@ -51,33 +51,30 @@ const mockTrackRect = (width = 218) => {
 }
 
 const resetState = () => {
-  store.set(planeSizeAtom, { width: 500, height: 400 })
-  store.set(centerParam.atom, centerParam.defaultValue)
-  store.set(scaleParam.atom, scaleParam.defaultValue)
-  store.set(pParam.atom, pParam.defaultValue)
+  store.set(visibleRangeAtom, computeVisibleRange(500, 400, [0, 0], 0.5))
   store.set(pDraggingAtom, false)
 }
 
-beforeEach(async () => {
-  await updateLocationHash("#function-viewer")
+beforeEach(() => {
   resetState()
 })
 
-afterEach(async () => {
+afterEach(() => {
   vi.useRealTimers()
   vi.restoreAllMocks()
   resetState()
-  await updateLocationHash("#function-viewer")
 })
 
 describe("PointSlider", () => {
   it("computes inward-rounded aria-valuemin/max and draws zero tick only when zero is in view", async () => {
     mockTrackRect(218)
-    store.set(centerParam.atom, [0.123, 0])
+    store.set(visibleRangeAtom, computeVisibleRange(500, 400, [0.123, 0], 0.5))
     const screen = await render(
-      <div style={{ width: "218px" }}>
-        <PointSlider />
-      </div>,
+      <FunctionViewerParamsProvider>
+        <div style={{ width: "218px" }}>
+          <PointSlider />
+        </div>
+      </FunctionViewerParamsProvider>,
     )
     const slider = toElement(screen.getByRole("slider", { name: "x of P" }))
     expect(slider.getAttribute("aria-valuemin")).toBe("-4.87")
@@ -89,7 +86,7 @@ describe("PointSlider", () => {
     expect(trackPaths()).toBe(2)
 
     await act(async () => {
-      store.set(centerParam.atom, [20, 0])
+      store.set(visibleRangeAtom, computeVisibleRange(500, 400, [20, 0], 0.5))
     })
     expect(slider.getAttribute("aria-valuemin")).toBe("15")
     expect(slider.getAttribute("aria-valuemax")).toBe("25")
@@ -97,12 +94,17 @@ describe("PointSlider", () => {
     expect(trackPaths()).toBe(1)
   })
 
-  it("drags P across the track, suppresses text selection, sets pDraggingAtom, and flushes URL on release", async () => {
+  it("drags P across the track, suppresses text selection, sets pDraggingAtom, and flushes on release", async () => {
     mockTrackRect(218)
+    const onPFlush = vi.fn()
+    const params = createLocalFunctionViewerParams(undefined, { p: onPFlush })
+
     const screen = await render(
-      <div style={{ width: "218px" }}>
-        <PointSlider />
-      </div>,
+      <FunctionViewerParamsProvider params={params}>
+        <div style={{ width: "218px" }}>
+          <PointSlider />
+        </div>
+      </FunctionViewerParamsProvider>,
     )
     const slider = toElement(screen.getByRole("slider", { name: "x of P" }))
     const left = slider.getBoundingClientRect().left
@@ -114,7 +116,7 @@ describe("PointSlider", () => {
     expect(slider.getAttribute("data-dragging")).toBe("")
     expect(store.get(pDraggingAtom)).toBe(true)
     expect(selectionMayStart(document.body)).toBe(false)
-    expect(window.location.hash).toBe("#function-viewer")
+    expect(onPFlush).not.toHaveBeenCalled()
 
     await act(async () => {
       slider.dispatchEvent(makePointerEvent("pointermove", { clientX: left + 59 }))
@@ -132,15 +134,17 @@ describe("PointSlider", () => {
     expect(slider.getAttribute("data-dragging")).toBeNull()
     expect(store.get(pDraggingAtom)).toBe(false)
     expect(selectionMayStart(document.body)).toBe(true)
-    await expect.poll(() => window.location.hash).toBe("#function-viewer?p=-5")
+    expect(onPFlush).toHaveBeenCalledTimes(1)
   })
 
   it("ignores secondary mouse buttons and tracks 18 px wide or narrower", async () => {
     mockTrackRect(18)
     const screen = await render(
-      <div style={{ width: "18px" }}>
-        <PointSlider />
-      </div>,
+      <FunctionViewerParamsProvider>
+        <div style={{ width: "18px" }}>
+          <PointSlider />
+        </div>
+      </FunctionViewerParamsProvider>,
     )
     const slider = toElement(screen.getByRole("slider", { name: "x of P" }))
 
@@ -152,9 +156,11 @@ describe("PointSlider", () => {
 
     mockTrackRect(218)
     const wide = await render(
-      <div style={{ width: "218px" }}>
-        <PointSlider />
-      </div>,
+      <FunctionViewerParamsProvider>
+        <div style={{ width: "218px" }}>
+          <PointSlider />
+        </div>
+      </FunctionViewerParamsProvider>,
     )
     const wideSlider = toElement(wide.getByRole("slider", { name: "x of P" }).last())
     await act(async () => {
@@ -163,13 +169,14 @@ describe("PointSlider", () => {
     expect(store.get(pDraggingAtom)).toBe(false)
   })
 
-  it("supports arrow steps, Shift coarse steps, Home/End, parked indicator tips, Enter, and debounced URL writes", async () => {
-    vi.useFakeTimers()
+  it("supports arrow steps, Shift coarse steps, Home/End, parked indicator tips, and Enter", async () => {
     const onOpenField = vi.fn()
     const screen = await render(
-      <div style={{ width: "218px" }}>
-        <PointSlider onOpenField={onOpenField} />
-      </div>,
+      <FunctionViewerParamsProvider>
+        <div style={{ width: "218px" }}>
+          <PointSlider onOpenField={onOpenField} />
+        </div>
+      </FunctionViewerParamsProvider>,
     )
     const slider = toElement(screen.getByRole("slider", { name: "x of P" }))
     slider.focus()
@@ -187,12 +194,6 @@ describe("PointSlider", () => {
       )
     })
     expect(slider.getAttribute("aria-valuenow")).toBe("1.1")
-    expect(window.location.hash).toBe("#function-viewer")
-
-    await act(async () => {
-      vi.advanceTimersByTime(200)
-    })
-    expect(window.location.hash).toBe("#function-viewer?p=1.1")
 
     await act(async () => {
       slider.dispatchEvent(new KeyboardEvent("keydown", { key: "End", bubbles: true, cancelable: true }))

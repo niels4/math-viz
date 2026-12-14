@@ -2,16 +2,16 @@ import { useAtomValue } from "jotai"
 import { useRef, useState } from "react"
 
 import { ResetIcon } from "#src/components/icons/ResetIcon"
-import { useQueryParam } from "#src/components/router/queryParamAtom"
+import { useParam } from "#src/components/router/queryParamAtom"
 import { ArrowKey, Key, Tip } from "#src/components/ui/Tip"
 import type { PlotPoint } from "#src/components/views/CartesianPlane/draw/drawCartesianPlane"
-import { visibleRangeAtom, type VisibleRange } from "#src/components/views/CartesianPlane/state"
+import type { VisibleRange } from "#src/components/views/CartesianPlane/state"
 import { formatChange, formatNumber } from "#src/util/format"
 
 import { transformed } from "../../plane/transformCurves"
 import { baseFunctions } from "../../state/baseFunctions"
-import { aParam, bParam, funcParam, hParam, kParam, pParam } from "../../state/queryParams"
-import { mobileAtom } from "../../state/state"
+import { useFunctionViewerParams } from "../../state/paramsContext"
+import { mobileAtom, visibleRangeAtom } from "../../state/state"
 import { useResetAll } from "../../state/useResetAll"
 import { readoutSlots } from "./format"
 import { PointMark } from "./PointMark"
@@ -69,12 +69,13 @@ const OffArrow = ({ side }: { side: OffSide }) => {
 }
 
 export const PRow = () => {
-  const [func] = useQueryParam(funcParam)
-  const [a] = useQueryParam(aParam)
-  const [b] = useQueryParam(bParam)
-  const [h] = useQueryParam(hParam)
-  const [k] = useQueryParam(kParam)
-  const [p, setP, flushP] = useQueryParam(pParam)
+  const params = useFunctionViewerParams()
+  const [func] = useParam(params.func)
+  const [a] = useParam(params.a)
+  const [b] = useParam(params.b)
+  const [h] = useParam(params.h)
+  const [k] = useParam(params.k)
+  const [p, setP, flushP] = useParam(params.p)
 
   const range = useAtomValue(visibleRangeAtom)
   const mobile = useAtomValue(mobileAtom)

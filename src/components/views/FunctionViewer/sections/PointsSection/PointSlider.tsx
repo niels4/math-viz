@@ -11,14 +11,12 @@ import {
 } from "react"
 
 import { useResizeObserver } from "#src/components/hooks/useResizeObserver"
-import { useQueryParam } from "#src/components/router/queryParamAtom"
 import { clamp } from "#src/components/views/CartesianPlane/draw/grid"
-import { visibleRangeAtom } from "#src/components/views/CartesianPlane/state"
 import { formatNumber } from "#src/util/format"
 import { selectNothingUntilRelease } from "#src/util/pointer/selectNothing"
 
-import { pParam } from "../../state/queryParams"
-import { pDraggingAtom } from "../../state/state"
+import { usePParam } from "../../state/paramsContext"
+import { pDraggingAtom, visibleRangeAtom } from "../../state/state"
 import { QUANTUM, quantize } from "./format"
 import { PointMark } from "./PointMark"
 
@@ -43,7 +41,7 @@ export const PointSlider = ({
   const ref = trackRef ?? internalRef
   const { width } = useResizeObserver(ref)
 
-  const [value, setValue, flushValue] = useQueryParam(pParam)
+  const [value, setValue, flushValue] = usePParam()
   const setPDragging = useSetAtom(pDraggingAtom)
   const range = useAtomValue(visibleRangeAtom)
 

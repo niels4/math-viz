@@ -1,9 +1,11 @@
 import { getDefaultStore } from "jotai"
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { appThemeClasses } from "#src/state/useAppTheme"
-import { act, isBrowser, render, selectionMayStart, updateLocationHash } from "#test"
+import { act, isBrowser, render, selectionMayStart } from "#test"
 
+import { FunctionViewerParamsProvider } from "../state/FunctionViewerParamsProvider"
+import { createLocalFunctionViewerParams, type InitialFunctionViewerValues } from "../state/paramsContext"
 import { hoverAtom, litAtom } from "../state/state"
 import { TransformTags } from "./TransformTags"
 
@@ -36,23 +38,23 @@ const pointerEvent = (type: string, init: { clientX: number; clientY: number; po
   return event
 }
 
-afterEach(async () => {
+afterEach(() => {
   const store = getDefaultStore()
   store.set(hoverAtom, ["a"], false)
   store.set(hoverAtom, ["b"], false)
   store.set(hoverAtom, ["h"], false)
   store.set(hoverAtom, ["k"], false)
-  await updateLocationHash("")
 })
 
 describe("TransformTags", () => {
   it("hides tags on desktop and renders all four slider tags on mobile", async () => {
     await setViewport(1440, 900)
-    await updateLocationHash("#function-viewer?a=2&h=1&k=-3")
     const screen = await render(
-      <div className={styleVars.style_vars} style={{ position: "relative", width: 400, height: 600 }}>
-        <TransformTags />
-      </div>,
+      <FunctionViewerParamsProvider initial={{ a: 2, h: 1, k: -3 }}>
+        <div className={styleVars.style_vars} style={{ position: "relative", width: 400, height: 600 }}>
+          <TransformTags />
+        </div>
+      </FunctionViewerParamsProvider>,
     )
 
     expect(screen.container.querySelectorAll('[role="slider"]')).toHaveLength(0)
@@ -80,15 +82,19 @@ describe("TransformTags", () => {
 
   it("swipes vertical and horizontal tags with 2-decimal text, shows tape, and flushes on release", async () => {
     await setViewport(402, 874)
-    await updateLocationHash("#function-viewer?a=2&h=1&k=-3")
+    const onKFlush = vi.fn()
+    const onHFlush = vi.fn()
+    const params = createLocalFunctionViewerParams({ a: 2, h: 1, k: -3 }, { k: onKFlush, h: onHFlush })
     const screen = await render(
-      <div className={styleVars.style_vars} style={{ position: "relative", width: 402, height: 633 }}>
-        <TransformTags />
-      </div>,
+      <FunctionViewerParamsProvider params={params}>
+        <div className={styleVars.style_vars} style={{ position: "relative", width: 402, height: 633 }}>
+          <TransformTags />
+        </div>
+      </FunctionViewerParamsProvider>,
     )
 
     const tagK = screen.container.querySelector('[data-param="k"]') as HTMLDivElement
-    await expect.poll(() => tagK.getAttribute("aria-valuetext")).toBe("−3.00")
+    expect(tagK.getAttribute("aria-valuetext")).toBe("−3.00")
 
     await act(() => {
       tagK.dispatchEvent(pointerEvent("pointerdown", { clientX: 30, clientY: 250 }))
@@ -102,13 +108,14 @@ describe("TransformTags", () => {
     expect(tagK.getAttribute("data-mode")).toBe("coarse")
     expect(tagK.getAttribute("aria-valuetext")).toBe("−1.80")
     expect(tagK.querySelector('[data-mode="coarse"]')).not.toBeNull()
+    expect(onKFlush).not.toHaveBeenCalled()
 
     await act(() => {
       tagK.dispatchEvent(pointerEvent("pointerup", { clientX: 30, clientY: 190 }))
     })
     expect(tagK.getAttribute("data-mode")).toBeNull()
     expect(tagK.querySelector('[data-mode="coarse"]')).toBeNull()
-    await expect.poll(() => window.location.hash).toContain("k=-1.8")
+    expect(onKFlush).toHaveBeenCalledTimes(1)
 
     const tagH = screen.container.querySelector('[data-param="h"]') as HTMLDivElement
     await act(() => {
@@ -117,27 +124,30 @@ describe("TransformTags", () => {
     })
     expect(tagH.getAttribute("data-mode")).toBe("coarse")
     expect(tagH.getAttribute("aria-valuetext")).toBe("2.20")
+    expect(onHFlush).not.toHaveBeenCalled()
 
     await act(() => {
       tagH.dispatchEvent(pointerEvent("pointerup", { clientX: 180, clientY: 590, pointerId: 2 }))
     })
-    await expect.poll(() => window.location.hash).toContain("h=2.2")
+    expect(onHFlush).toHaveBeenCalledTimes(1)
 
     await screen.unmount()
   })
 
   it("lights parameter on hover, resets on double-tap and double-click, and nudges on arrow keys", async () => {
     await setViewport(402, 874)
-    await updateLocationHash("#function-viewer?k=-3&h=1")
+    const initial: InitialFunctionViewerValues = { k: -3, h: 1 }
     const screen = await render(
-      <div className={styleVars.style_vars} style={{ position: "relative", width: 402, height: 633 }}>
-        <TransformTags />
-      </div>,
+      <FunctionViewerParamsProvider initial={initial}>
+        <div className={styleVars.style_vars} style={{ position: "relative", width: 402, height: 633 }}>
+          <TransformTags />
+        </div>
+      </FunctionViewerParamsProvider>,
     )
 
     const tagK = screen.container.querySelector('[data-param="k"]') as HTMLDivElement
     const tagH = screen.container.querySelector('[data-param="h"]') as HTMLDivElement
-    await expect.poll(() => tagK.getAttribute("aria-valuetext")).toBe("−3.00")
+    expect(tagK.getAttribute("aria-valuetext")).toBe("−3.00")
 
     await act(() => {
       tagK.dispatchEvent(new PointerEvent("pointerover", { bubbles: true }))
@@ -157,20 +167,17 @@ describe("TransformTags", () => {
       tagK.dispatchEvent(pointerEvent("pointerdown", { clientX: 24, clientY: 202 }))
       tagK.dispatchEvent(pointerEvent("pointerup", { clientX: 24, clientY: 202 }))
     })
-    await expect.poll(() => tagK.getAttribute("aria-valuetext")).toBe("0.00")
-    await expect.poll(() => window.location.hash).not.toContain("k=")
+    expect(tagK.getAttribute("aria-valuetext")).toBe("0.00")
 
     await act(() => {
       tagH.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }))
     })
-    await expect.poll(() => tagH.getAttribute("aria-valuetext")).toBe("1.10")
-    await expect.poll(() => window.location.hash).toContain("h=1.1")
+    expect(tagH.getAttribute("aria-valuetext")).toBe("1.10")
 
     await act(() => {
       tagH.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }))
     })
-    await expect.poll(() => tagH.getAttribute("aria-valuetext")).toBe("0.00")
-    await expect.poll(() => window.location.hash).not.toContain("h=")
+    expect(tagH.getAttribute("aria-valuetext")).toBe("0.00")
 
     await screen.unmount()
   })
@@ -179,14 +186,15 @@ describe("TransformTags", () => {
     "sizes horizontal tape at 240x32 (11px above) and vertical tape at 40x160 (4px right)",
     async () => {
       await setViewport(402, 874)
-      await updateLocationHash("#function-viewer?k=-3&h=1")
       const screen = await render(
-        <div
-          className={`${styleVars.style_vars} ${appThemeClasses["arctic-ice"]}`}
-          style={{ position: "relative", width: 402, height: 633 }}
-        >
-          <TransformTags />
-        </div>,
+        <FunctionViewerParamsProvider initial={{ k: -3, h: 1 }}>
+          <div
+            className={`${styleVars.style_vars} ${appThemeClasses["arctic-ice"]}`}
+            style={{ position: "relative", width: 402, height: 633 }}
+          >
+            <TransformTags />
+          </div>
+        </FunctionViewerParamsProvider>,
       )
 
       const tagK = screen.container.querySelector('[data-param="k"]') as HTMLDivElement
@@ -228,8 +236,11 @@ describe("TransformTags", () => {
 
   it("hides decorative chip and value spans from assistive technologies while exposing slider aria-valuetext", async () => {
     await setViewport(402, 874)
-    await updateLocationHash("#function-viewer?func=x2&a=2&h=1&k=-3")
-    const screen = await render(<TransformTags />)
+    const screen = await render(
+      <FunctionViewerParamsProvider initial={{ func: "x2", a: 2, h: 1, k: -3 }}>
+        <TransformTags />
+      </FunctionViewerParamsProvider>,
+    )
 
     await expect.element(screen.getByRole("slider", { name: "y shift" })).toBeInTheDocument()
     const tagK = screen.container.querySelector('[role="slider"][aria-label="y shift"]') as HTMLElement

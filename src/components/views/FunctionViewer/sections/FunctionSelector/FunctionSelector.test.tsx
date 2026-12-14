@@ -1,31 +1,26 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import { describe, expect, it } from "vitest"
 
 import { appThemeClasses } from "#src/state/useAppTheme.ts"
-import { act, isBrowser, render, toElement, updateLocationHash } from "#test"
+import { act, isBrowser, render, toElement } from "#test"
 
+import { FunctionViewerParamsProvider } from "../../state/FunctionViewerParamsProvider"
+import type { InitialFunctionViewerValues } from "../../state/paramsContext"
 import { FunctionSelector } from "./FunctionSelector"
 
 import styleVars from "#src/style/style_vars.module.css"
 
-const renderSelector = async () =>
+const renderSelector = async (initial?: InitialFunctionViewerValues) =>
   render(
-    <div className={`${appThemeClasses["arctic-ice"]} ${styleVars.style_vars}`} style={{ width: "360px" }}>
-      <FunctionSelector />
-    </div>,
+    <FunctionViewerParamsProvider initial={initial}>
+      <div className={`${appThemeClasses["arctic-ice"]} ${styleVars.style_vars}`} style={{ width: "360px" }}>
+        <FunctionSelector />
+      </div>
+    </FunctionViewerParamsProvider>,
   )
 
-beforeEach(async () => {
-  await updateLocationHash("#function-viewer")
-})
-
-afterEach(async () => {
-  await updateLocationHash("#function-viewer")
-})
-
 describe("FunctionSelector", () => {
-  it("selects x³ by default and switches functions while updating the URL and readout", async () => {
-    await updateLocationHash("#function-viewer?a=2&b=1&h=1&k=-3&p=2")
-    const screen = await renderSelector()
+  it("selects x³ by default and switches functions while updating the readout", async () => {
+    const screen = await renderSelector({ a: 2, b: 1, h: 1, k: -3, p: 2 })
 
     const x1 = screen.getByRole("radio", { name: "x" })
     const x2 = screen.getByRole("radio", { name: "x²" })
@@ -41,27 +36,21 @@ describe("FunctionSelector", () => {
 
     await x1.click()
     await expect.element(x1).toBeChecked()
-    expect(window.location.hash).toContain("func=x1")
-    expect(window.location.hash).toContain("a=2")
     expect(readout.textContent).toContain("2.00")
     expect(form.textContent).not.toContain("²")
     expect(form.textContent).not.toContain("³")
 
     await x2.click()
     await expect.element(x2).toBeChecked()
-    expect(window.location.hash).toContain("func=x2")
     expect(form.textContent).toContain("²")
 
     await sinx.click()
     await expect.element(sinx).toBeChecked()
-    expect(window.location.hash).toContain("func=sinx")
     expect(readout.textContent).toContain("sin")
     expect(form.textContent).toContain("sin")
 
     await x3.click()
     await expect.element(x3).toBeChecked()
-    expect(window.location.hash).not.toContain("func=")
-    expect(window.location.hash).toContain("a=2")
     expect(form.textContent).toContain("³")
   })
 
@@ -80,20 +69,17 @@ describe("FunctionSelector", () => {
 
     await userEvent.keyboard("{ArrowRight}")
     await expect.element(sinx).toBeChecked()
-    await expect.poll(() => window.location.hash).toBe("#function-viewer?func=sinx")
 
     await userEvent.keyboard("{ArrowLeft}")
     await expect.element(x3).toBeChecked()
-    await expect.poll(() => window.location.hash).toBe("#function-viewer")
 
     await userEvent.keyboard("{ArrowLeft}")
     await expect.element(x2).toBeChecked()
-    await expect.poll(() => window.location.hash).toBe("#function-viewer?func=x2")
   })
 
   it.runIf(isBrowser())("applies desktop, portrait phone, and landscape phone layouts", async () => {
     const screen = await render(
-      <>
+      <FunctionViewerParamsProvider>
         <div
           className={`${appThemeClasses["arctic-ice"]} ${styleVars.style_vars}`}
           style={{ width: "360px" }}
@@ -115,7 +101,7 @@ describe("FunctionSelector", () => {
         >
           <FunctionSelector />
         </div>
-      </>,
+      </FunctionViewerParamsProvider>,
     )
 
     const desktopCard = toElement(screen.getByTestId("desktop")).firstElementChild as HTMLElement

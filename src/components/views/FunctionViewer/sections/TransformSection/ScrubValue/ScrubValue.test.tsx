@@ -1,8 +1,13 @@
 import { getDefaultStore } from "jotai"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { act, isBrowser, render, selectionMayStart, toElement, updateLocationHash } from "#test"
+import { act, isBrowser, render, selectionMayStart, toElement } from "#test"
 
+import { FunctionViewerParamsProvider } from "../../../state/FunctionViewerParamsProvider"
+import {
+  createLocalFunctionViewerParams,
+  type InitialFunctionViewerValues,
+} from "../../../state/paramsContext"
 import { jumpsAtom, scrubModeAtoms, type TransformParam } from "../../../state/state.ts"
 import { nudged, SCALE_PER_PX, scrubbed, scrubMode, SHIFT_PER_PX, wheelDx } from "./scrub.ts"
 import { ScrubValue } from "./ScrubValue.tsx"
@@ -33,24 +38,31 @@ const pointerEvent = (
     shiftKey: init.shiftKey ?? false,
   })
 
-const renderBox = async (param: TransformParam, id = `scrub_${param}_test`) => {
+const renderBox = async (
+  param: TransformParam,
+  id = `scrub_${param}_test`,
+  initial?: InitialFunctionViewerValues,
+) => {
   const store = getDefaultStore()
+  const onFlush = vi.fn()
+  const params = createLocalFunctionViewerParams(initial, { [param]: onFlush })
   const result = await render(
-    <div
-      style={{ position: "relative", anchorName: `--${id}`, width: 334, height: 44 } as React.CSSProperties}
-    >
-      <ScrubValue id={id} param={param} />
-    </div>,
+    <FunctionViewerParamsProvider params={params}>
+      <div
+        style={{ position: "relative", anchorName: `--${id}`, width: 334, height: 44 } as React.CSSProperties}
+      >
+        <ScrubValue id={id} param={param} />
+      </div>
+    </FunctionViewerParamsProvider>,
   )
   const input = result.container.querySelector("input") as HTMLInputElement
   const box = input.parentElement as HTMLDivElement
-  return { ...result, store, input, box }
+  return { ...result, store, input, box, onFlush }
 }
 
-afterEach(async () => {
+afterEach(() => {
   vi.useRealTimers()
   getDefaultStore().set(jumpsAtom, [])
-  await updateLocationHash("")
 })
 
 describe("scrub math", () => {
@@ -97,9 +109,8 @@ describe("scrub math", () => {
 
 describe("ScrubValue", () => {
   it("produces identical values for a Shift drag and a plain drag (strictly two drag modes)", async () => {
-    await updateLocationHash("#function-viewer?k=-3&a=2")
-    const plainK = await renderBox("k", "plain_k")
-    await expect.poll(() => plainK.input.value).toBe("−3.00")
+    const plainK = await renderBox("k", "plain_k", { k: -3, a: 2 })
+    expect(plainK.input.value).toBe("−3.00")
     await act(() => {
       plainK.box.dispatchEvent(pointerEvent("pointerdown", { clientX: 100 }))
       plainK.box.dispatchEvent(pointerEvent("pointermove", { clientX: 133 }))
@@ -108,9 +119,8 @@ describe("ScrubValue", () => {
     const plainKValue = plainK.input.value
     await plainK.unmount()
 
-    await updateLocationHash("#function-viewer?k=-3&a=2")
-    const shiftK = await renderBox("k", "shift_k")
-    await expect.poll(() => shiftK.input.value).toBe("−3.00")
+    const shiftK = await renderBox("k", "shift_k", { k: -3, a: 2 })
+    expect(shiftK.input.value).toBe("−3.00")
     await act(() => {
       shiftK.box.dispatchEvent(pointerEvent("pointerdown", { clientX: 100, shiftKey: true }))
       shiftK.box.dispatchEvent(pointerEvent("pointermove", { clientX: 133, shiftKey: true }))
@@ -120,9 +130,8 @@ describe("ScrubValue", () => {
     expect(shiftK.input.value).toBe("−2.34")
     await shiftK.unmount()
 
-    await updateLocationHash("#function-viewer?a=2")
-    const plainA = await renderBox("a", "plain_a")
-    await expect.poll(() => plainA.input.value).toBe("2.00")
+    const plainA = await renderBox("a", "plain_a", { a: 2 })
+    expect(plainA.input.value).toBe("2.00")
     await act(() => {
       plainA.box.dispatchEvent(pointerEvent("pointerdown", { clientX: 100 }))
       plainA.box.dispatchEvent(pointerEvent("pointermove", { clientX: 140 }))
@@ -131,9 +140,8 @@ describe("ScrubValue", () => {
     const plainAValue = plainA.input.value
     await plainA.unmount()
 
-    await updateLocationHash("#function-viewer?a=2")
-    const shiftA = await renderBox("a", "shift_a")
-    await expect.poll(() => shiftA.input.value).toBe("2.00")
+    const shiftA = await renderBox("a", "shift_a", { a: 2 })
+    expect(shiftA.input.value).toBe("2.00")
     await act(() => {
       shiftA.box.dispatchEvent(pointerEvent("pointerdown", { clientX: 100, shiftKey: true }))
       shiftA.box.dispatchEvent(pointerEvent("pointermove", { clientX: 140, shiftKey: true }))
@@ -145,9 +153,8 @@ describe("ScrubValue", () => {
   })
 
   it("keeps two decimals and U+2212 on every frame across plain drag, Shift drag, snap toggle, off-grid start, wheel, and nudge", async () => {
-    await updateLocationHash("#function-viewer?k=0.066")
-    const { box, input, unmount } = await renderBox("k", "pitfall1_k")
-    await expect.poll(() => input.value).toBe("0.07")
+    const { box, input, unmount } = await renderBox("k", "pitfall1_k", { k: 0.066 })
+    expect(input.value).toBe("0.07")
     const frames: string[] = [input.value]
 
     await act(() => {
@@ -209,10 +216,9 @@ describe("ScrubValue", () => {
     await unmount()
   })
 
-  it("opens the ruler during drag, toggles snap mid-drag, and flushes URL on release", async () => {
-    await updateLocationHash("#function-viewer?k=-3")
-    const { box, input, container, store, unmount } = await renderBox("k", "drag_k")
-    await expect.poll(() => input.value).toBe("−3.00")
+  it("opens the ruler during drag, toggles snap mid-drag, and flushes on release", async () => {
+    const { box, input, container, store, unmount, onFlush } = await renderBox("k", "drag_k", { k: -3 })
+    expect(input.value).toBe("−3.00")
 
     await act(() => {
       box.dispatchEvent(pointerEvent("pointerdown", { clientX: 100 }))
@@ -251,14 +257,13 @@ describe("ScrubValue", () => {
     })
     expect(box.getAttribute("data-mode")).toBeNull()
     expect(store.get(scrubModeAtoms.k)).toBeNull()
-    await expect.poll(() => window.location.hash).toContain("k=-1")
+    expect(onFlush).toHaveBeenCalledTimes(1)
 
     await unmount()
   })
 
   it("cancels text selection during press until release", async () => {
-    await updateLocationHash("#function-viewer?k=0")
-    const { box, unmount } = await renderBox("k", "select_k")
+    const { box, unmount } = await renderBox("k", "select_k", { k: 0 })
 
     expect(selectionMayStart(box)).toBe(true)
     await act(() => {
@@ -274,9 +279,8 @@ describe("ScrubValue", () => {
   })
 
   it("supports click-to-type, drafts, Enter commit, invalid/zero revert, Escape restore, and double-click reset", async () => {
-    await updateLocationHash("#function-viewer?a=2")
-    const { box, input, store, unmount } = await renderBox("a", "type_a")
-    await expect.poll(() => input.value).toBe("2.00")
+    const { box, input, store, unmount } = await renderBox("a", "type_a", { a: 2 })
+    expect(input.value).toBe("2.00")
 
     await act(() => {
       box.dispatchEvent(pointerEvent("pointerdown", { clientX: 100 }))
@@ -307,7 +311,6 @@ describe("ScrubValue", () => {
     })
     expect(input.value).toBe("3.50")
     expect(document.activeElement).toBe(input)
-    await expect.poll(() => window.location.hash).toContain("a=3.5")
 
     await act(() => {
       input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }))
@@ -320,15 +323,13 @@ describe("ScrubValue", () => {
     })
     expect(input.value).toBe("1.00")
     expect(store.get(jumpsAtom)).toEqual([])
-    await expect.poll(() => window.location.hash).not.toContain("a=")
 
     await unmount()
   })
 
   it("scrubs on wheel when unfocused (ignoring Shift) and leaves value alone when focused", async () => {
-    await updateLocationHash("#function-viewer?k=-3")
-    const { box, input, unmount } = await renderBox("k", "wheel_k")
-    await expect.poll(() => input.value).toBe("−3.00")
+    const { box, input, unmount } = await renderBox("k", "wheel_k", { k: -3 })
+    expect(input.value).toBe("−3.00")
 
     await act(() => {
       box.dispatchEvent(new WheelEvent("wheel", { deltaY: 100, cancelable: true }))
@@ -352,8 +353,7 @@ describe("ScrubValue", () => {
   })
 
   it("portals hover tip to document.body after 400 ms for mouse only", async () => {
-    await updateLocationHash("#function-viewer?k=0")
-    const { box, unmount } = await renderBox("k", "tip_k")
+    const { box, unmount } = await renderBox("k", "tip_k", { k: 0 })
     vi.useFakeTimers()
 
     await act(() => {
@@ -394,19 +394,20 @@ describe("ScrubValue", () => {
   it.runIf(isBrowser())(
     "anchors portaled tip below row without clipping inside an overflow container",
     async () => {
-      await updateLocationHash("#function-viewer?k=-3")
       const id = "portal_clip_k"
       const result = await render(
-        <div style={{ width: 200, height: 60, overflow: "auto", padding: 8 }}>
-          <div
-            data-testid="row-anchor"
-            style={
-              { position: "relative", anchorName: `--${id}`, width: 334, height: 44 } as React.CSSProperties
-            }
-          >
-            <ScrubValue id={id} param="k" />
+        <FunctionViewerParamsProvider initial={{ k: -3 }}>
+          <div style={{ width: 200, height: 60, overflow: "auto", padding: 8 }}>
+            <div
+              data-testid="row-anchor"
+              style={
+                { position: "relative", anchorName: `--${id}`, width: 334, height: 44 } as React.CSSProperties
+              }
+            >
+              <ScrubValue id={id} param="k" />
+            </div>
           </div>
-        </div>,
+        </FunctionViewerParamsProvider>,
       )
       const input = result.container.querySelector("input") as HTMLInputElement
       const rowEl = toElement(result.getByTestId("row-anchor"))

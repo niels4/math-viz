@@ -1,6 +1,4 @@
-import { useQueryParam } from "#src/components/router/queryParamAtom.ts"
-
-import { transformParams } from "./queryParams.ts"
+import { useTransformParam } from "./paramsContext.ts"
 import type { TransformParam } from "./state.ts"
 
 export const useReset = (
@@ -11,8 +9,7 @@ export const useReset = (
   jump: { param: TransformParam; from: number; to: number }
   reset: () => void
 } => {
-  const { defaultValue } = transformParams[param]
-  const [value, setValue] = useQueryParam(transformParams[param])
+  const [value, setValue, , defaultValue] = useTransformParam(param)
   return {
     changed: value !== defaultValue,
     defaultValue,

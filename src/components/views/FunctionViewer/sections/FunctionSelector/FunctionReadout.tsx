@@ -2,10 +2,11 @@ import { useAtomValue, useSetAtom } from "jotai"
 import { useRef, type ReactNode } from "react"
 
 import { useFitWidth } from "#src/components/hooks/useFitWidth.ts"
-import { useQueryParam } from "#src/components/router/queryParamAtom.ts"
+import { useParam } from "#src/components/router/queryParamAtom.ts"
 import { formatNumber, MINUS } from "#src/util/format.ts"
 
-import { aParam, bParam, funcParam, hParam, kParam, type FunctionSlug } from "../../state/queryParams"
+import type { FunctionSlug } from "../../state/baseFunctions"
+import { useFunctionViewerParams } from "../../state/paramsContext"
 import { highlightAtoms, hoverAtom, type TransformParam } from "../../state/state"
 
 import style from "./FunctionReadout.module.css"
@@ -112,11 +113,12 @@ const Equation = ({ func, aTerm, bTerm, hTerm, kTerm, prefix }: EquationProps) =
 }
 
 export const FunctionReadout = () => {
-  const [func] = useQueryParam(funcParam)
-  const [a] = useQueryParam(aParam)
-  const [b] = useQueryParam(bParam)
-  const [h] = useQueryParam(hParam)
-  const [k] = useQueryParam(kParam)
+  const params = useFunctionViewerParams()
+  const [func] = useParam(params.func)
+  const [a] = useParam(params.a)
+  const [b] = useParam(params.b)
+  const [h] = useParam(params.h)
+  const [k] = useParam(params.k)
 
   const containerRef = useRef<HTMLDivElement>(null)
   const lineRef = useRef<HTMLSpanElement>(null)

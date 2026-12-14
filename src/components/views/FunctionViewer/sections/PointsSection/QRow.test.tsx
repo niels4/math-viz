@@ -1,12 +1,12 @@
 import { getDefaultStore } from "jotai"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 
-import { centerParam, scaleParam } from "#src/components/views/CartesianPlane/queryParams"
-import { planeSizeAtom } from "#src/components/views/CartesianPlane/state"
-import { act, render, toElement, updateLocationHash } from "#test"
+import { computeVisibleRange } from "#src/components/views/CartesianPlane/state"
+import { act, render, toElement } from "#test"
 
-import { aParam, bParam, funcParam, hParam, kParam } from "../../state/queryParams"
-import { qXAtom } from "../../state/state"
+import { FunctionViewerParamsProvider } from "../../state/FunctionViewerParamsProvider"
+import { createLocalFunctionViewerParams } from "../../state/paramsContext"
+import { qXAtom, visibleRangeAtom } from "../../state/state"
 import { PointsSection } from "./PointsSection"
 import { QRow } from "./QRow"
 
@@ -20,30 +20,27 @@ const setWindowSize = (width: number, height: number) => {
 
 const resetState = () => {
   setWindowSize(1440, 900)
-  store.set(planeSizeAtom, { width: 1034, height: 790 })
-  store.set(centerParam.atom, [0, 0])
-  store.set(scaleParam.atom, 0.5)
-  store.set(funcParam.atom, "x2")
-  store.set(aParam.atom, 1)
-  store.set(bParam.atom, 1)
-  store.set(hParam.atom, 0)
-  store.set(kParam.atom, -1)
+  store.set(visibleRangeAtom, computeVisibleRange(1034, 790, [0, 0], 0.5))
   store.set(qXAtom, null)
 }
 
-beforeEach(async () => {
-  await updateLocationHash("#function-viewer?func=x2&k=-1")
+beforeEach(() => {
   resetState()
 })
 
-afterEach(async () => {
+afterEach(() => {
   resetState()
-  await updateLocationHash("#function-viewer")
 })
 
 describe("QRow", () => {
   it("renders muted empty readout at rest and updates to pointer coordinates when qXAtom is set", async () => {
-    const screen = await render(<QRow />)
+    const params = createLocalFunctionViewerParams({ func: "x2", k: -1 })
+
+    const screen = await render(
+      <FunctionViewerParamsProvider params={params}>
+        <QRow />
+      </FunctionViewerParamsProvider>,
+    )
 
     expect(screen.getByText("Q").query()).not.toBeNull()
     expect(screen.getByText("point at the plane").query()).not.toBeNull()
@@ -60,8 +57,8 @@ describe("QRow", () => {
     expect(screen.container.querySelector("[data-empty]")).toBeNull()
 
     await act(async () => {
-      store.set(funcParam.atom, "sinx")
-      store.set(kParam.atom, 0)
+      store.set(params.func.atom, "sinx")
+      store.set(params.k.atom, 0)
       store.set(qXAtom, 1)
     })
     expect(screen.getByText("≈").query()).not.toBeNull()
@@ -71,7 +68,11 @@ describe("QRow", () => {
 
 describe("PointsSection", () => {
   it("renders Points title and QRow on desktop and hides QRow on phone", async () => {
-    const screen = await render(<PointsSection />)
+    const screen = await render(
+      <FunctionViewerParamsProvider initial={{ func: "x2", k: -1 }}>
+        <PointsSection />
+      </FunctionViewerParamsProvider>,
+    )
     const heading = toElement(screen.getByRole("heading", { name: "Points" }))
     expect(heading.tagName).toBe("H2")
     expect(screen.getByText("Q").query()).not.toBeNull()

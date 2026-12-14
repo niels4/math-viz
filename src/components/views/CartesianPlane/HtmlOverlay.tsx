@@ -1,24 +1,16 @@
 import type { ReactNode } from "react"
 
-import { useQueryParam } from "#src/components/router/queryParamAtom"
-
-import { centerParam, scaleParam } from "./queryParams"
-
 import style from "./CartesianPlane.module.css"
 
-export const HtmlOverlay = ({ children }: { children?: ReactNode }) => {
-  const [center, setCenter] = useQueryParam(centerParam)
-  const [scale, setScale] = useQueryParam(scaleParam)
-
-  const isMoved =
-    !centerParam.equals(center, centerParam.defaultValue) ||
-    !scaleParam.equals(scale, scaleParam.defaultValue)
-
-  const resetView = () => {
-    setCenter(centerParam.defaultValue, { flush: true })
-    setScale(scaleParam.defaultValue, { flush: true })
-  }
-
+export const HtmlOverlay = ({
+  isMoved,
+  onReset,
+  children,
+}: {
+  isMoved: boolean
+  onReset: () => void
+  children?: ReactNode
+}) => {
   return (
     <div className={style.html_overlay}>
       {children}
@@ -27,7 +19,7 @@ export const HtmlOverlay = ({ children }: { children?: ReactNode }) => {
           type="button"
           className={style.return_to_center}
           aria-label="Reset view to origin"
-          onClick={resetView}
+          onClick={onReset}
         >
           <svg
             width="20"

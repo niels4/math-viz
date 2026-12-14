@@ -3,9 +3,8 @@ import { useAtomValue, useSetAtom } from "jotai"
 import { useEffect, useId, useMemo, type CSSProperties } from "react"
 
 import { ResetIcon } from "#src/components/icons/ResetIcon.tsx"
-import { useQueryParam } from "#src/components/router/queryParamAtom.ts"
 
-import { transformParams } from "../../state/queryParams.ts"
+import { useTransformParam } from "../../state/paramsContext.ts"
 import { focusAtom, highlightAtoms, hoverAtom, jumpsAtom, type TransformParam } from "../../state/state.ts"
 import { useReset } from "../../state/useReset.ts"
 import { FlipIcon } from "./FlipIcon.tsx"
@@ -26,7 +25,7 @@ export const TransformRow = ({ param }: { param: TransformParam }) => {
   const label = LABELS[param]
   const isScale = param === "a" || param === "b"
 
-  const [value, setValue] = useQueryParam(transformParams[param])
+  const [value, setValue] = useTransformParam(param)
   const { changed, defaultValue, jump, reset } = useReset(param)
   const lit = useAtomValue(highlightAtoms[param])
   const setHover = useSetAtom(hoverAtom)

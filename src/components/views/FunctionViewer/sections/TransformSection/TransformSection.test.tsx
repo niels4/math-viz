@@ -1,20 +1,23 @@
 import { getDefaultStore } from "jotai"
 import { afterEach, describe, expect, it } from "vitest"
 
-import { act, render, updateLocationHash } from "#test"
+import { act, render } from "#test"
 
+import { FunctionViewerParamsProvider } from "../../state/FunctionViewerParamsProvider"
 import { jumpsAtom } from "../../state/state.ts"
 import { TransformSection } from "./TransformSection.tsx"
 
-afterEach(async () => {
+afterEach(() => {
   getDefaultStore().set(jumpsAtom, [])
-  await updateLocationHash("")
 })
 
 describe("TransformSection", () => {
   it("renders Transform heading and rows in a, k, rule, b, h order with no Reset all at defaults", async () => {
-    await updateLocationHash("#function-viewer")
-    const { container, unmount } = await render(<TransformSection />)
+    const { container, unmount } = await render(
+      <FunctionViewerParamsProvider>
+        <TransformSection />
+      </FunctionViewerParamsProvider>,
+    )
 
     expect(container.querySelector("h2")?.textContent).toBe("Transform")
     expect(container.querySelector("button")?.textContent).not.toBe("Reset all")
@@ -26,17 +29,17 @@ describe("TransformSection", () => {
   })
 
   it("shows Reset all when any parameter differs and resets all four with jumps", async () => {
-    await updateLocationHash("#function-viewer?a=2&h=1&k=-3")
     const store = getDefaultStore()
-    const { container, unmount } = await render(<TransformSection />)
-
-    await expect
-      .poll(() => [...container.querySelectorAll("button")].find((b) => b.textContent?.includes("Reset all")))
-      .toBeDefined()
+    const { container, unmount } = await render(
+      <FunctionViewerParamsProvider initial={{ a: 2, h: 1, k: -3 }}>
+        <TransformSection />
+      </FunctionViewerParamsProvider>,
+    )
 
     const resetAll = [...container.querySelectorAll("button")].find((b) =>
       b.textContent?.includes("Reset all"),
     ) as HTMLButtonElement
+    expect(resetAll).toBeDefined()
 
     await act(() => {
       resetAll.click()

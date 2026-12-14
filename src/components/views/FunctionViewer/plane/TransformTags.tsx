@@ -2,13 +2,12 @@ import cn from "classnames"
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { useEffect, useMemo, useRef } from "react"
 
-import { useQueryParam } from "#src/components/router/queryParamAtom"
 import { formatNumber } from "#src/util/format"
 import { selectNothingUntilRelease } from "#src/util/pointer/selectNothing"
 
 import { Tape } from "../sections/TransformSection/ScrubValue/Ruler"
 import { nudged, scrubbed } from "../sections/TransformSection/ScrubValue/scrub"
-import { transformParams } from "../state/queryParams"
+import { useTransformParam } from "../state/paramsContext"
 import {
   focusAtom,
   highlightAtoms,
@@ -57,8 +56,7 @@ type TapRecord = {
 const TransformTag = ({ param }: { param: TransformParam }) => {
   const isScale = param === "a" || param === "b"
   const vertical = VERTICAL[param]
-  const urlParam = transformParams[param]
-  const [value, setValue, flush] = useQueryParam(urlParam)
+  const [value, setValue, flush, defaultValue] = useTransformParam(param)
   const [mode, setMode] = useAtom(scrubModeAtoms[param])
   const lit = useAtomValue(highlightAtoms[param])
   const setHover = useSetAtom(hoverAtom)
@@ -87,8 +85,8 @@ const TransformTag = ({ param }: { param: TransformParam }) => {
   )
 
   const resetToDefault = () => {
-    valueRef.current = urlParam.defaultValue
-    setValue(urlParam.defaultValue, { flush: true })
+    valueRef.current = defaultValue
+    setValue(defaultValue, { flush: true })
   }
 
   const endPress = (clientX: number | null, clientY: number | null, isUp: boolean) => {

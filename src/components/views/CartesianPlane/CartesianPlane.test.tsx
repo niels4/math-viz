@@ -1,8 +1,11 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { getDefaultStore } from "jotai"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { act, isBrowser, render, toElement, updateLocationHash } from "#test"
+import { localParam } from "#src/components/router/queryParamAtom"
+import { act, isBrowser, render, toElement } from "#test"
 
 import { CartesianPlane } from "./CartesianPlane"
+import { defaultCenter, defaultScale } from "./constants"
 import type { PlotHandle, PlotMarker } from "./draw/drawCartesianPlane"
 
 const makeCanvasPointerEvent = (
@@ -38,13 +41,8 @@ const makeCanvasPointerEvent = (
   return event
 }
 
-beforeEach(async () => {
-  await updateLocationHash("#function-viewer")
-})
-
-afterEach(async () => {
+afterEach(() => {
   vi.restoreAllMocks()
-  await updateLocationHash("#function-viewer")
 })
 
 describe("CartesianPlane", () => {
@@ -55,6 +53,7 @@ describe("CartesianPlane", () => {
     const onDrag = vi.fn()
     const onPointerUp = vi.fn()
     const onHoverPoint = vi.fn()
+    const camera = { center: localParam(defaultCenter), scale: localParam(defaultScale) }
 
     const handles: PlotHandle[] = [
       {
@@ -67,6 +66,7 @@ describe("CartesianPlane", () => {
     const screen = await render(
       <div style={{ width: "400px", height: "300px" }}>
         <CartesianPlane
+          camera={camera}
           curves={[]}
           handles={handles}
           lines={[]}
@@ -106,7 +106,7 @@ describe("CartesianPlane", () => {
       canvas.dispatchEvent(makeCanvasPointerEvent("pointermove", canvas, { offsetX: cx + 50, offsetY: cy }))
     })
     expect(onDrag).toHaveBeenCalledTimes(1)
-    expect(window.location.hash).toBe("#function-viewer")
+    expect(getDefaultStore().get(camera.center.atom)).toEqual([0, 0])
 
     await act(async () => {
       window.dispatchEvent(makeCanvasPointerEvent("pointerup", canvas, { offsetX: cx + 50, offsetY: cy }))
@@ -169,10 +169,13 @@ describe("CartesianPlane", () => {
   it.runIf(isBrowser())(
     "applies touch guards, cursor styles, and reset button geometry in Chromium",
     async () => {
-      await updateLocationHash("#function-viewer?center=-2.4000,1.2000")
+      const camera = {
+        center: localParam<[number, number]>(defaultCenter, { initialValue: [-2.4, 1.2] }),
+        scale: localParam(defaultScale),
+      }
       const screen = await render(
         <div style={{ width: "400px", height: "300px" }}>
-          <CartesianPlane curves={[]} handles={[]} lines={[]} markers={[]} />
+          <CartesianPlane camera={camera} curves={[]} handles={[]} lines={[]} markers={[]} />
         </div>,
       )
 

@@ -1,7 +1,12 @@
 import { useMemo, useRef } from "react"
 
 import { useResizeObserver } from "#src/components/hooks/useResizeObserver"
-import { labelMargin, planeFont } from "#src/components/views/CartesianPlane/constants"
+import {
+  defaultCenter,
+  defaultScale,
+  labelMargin,
+  planeFont,
+} from "#src/components/views/CartesianPlane/constants"
 import {
   drawCartesianPlane,
   type PlotHandle,
@@ -11,7 +16,6 @@ import {
 import { layoutGrid } from "#src/components/views/CartesianPlane/draw/grid"
 import { usePlotCurves } from "#src/components/views/CartesianPlane/hooks/usePlotCurves"
 import { useCanvasFont, useUpdateCanvas } from "#src/components/views/CartesianPlane/hooks/useUpdateCanvas"
-import { centerParam, scaleParam } from "#src/components/views/CartesianPlane/queryParams"
 import { transformCurves } from "#src/components/views/FunctionViewer/plane/transformCurves"
 import { baseFunctions } from "#src/components/views/FunctionViewer/state/baseFunctions"
 import { useAppTheme } from "#src/state/useAppTheme"
@@ -34,7 +38,7 @@ export const HeroPlane = () => {
   const baseCurves = usePlotCurves(baseFunctions[func])
   const curves = useMemo(() => transformCurves(baseCurves, { a, k, b, h }), [baseCurves, a, k, b, h])
   const grid = useMemo(
-    () => layoutGrid(width, height, centerParam.defaultValue, scaleParam.defaultValue, labelMargin),
+    () => layoutGrid(width, height, defaultCenter, defaultScale, labelMargin),
     [width, height],
   )
 

@@ -1,24 +1,17 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
-import { render, updateLocationHash } from "#test"
+import { render } from "#test"
 
 import { HtmlOverlay } from "./HtmlOverlay"
 
 import styleVars from "#src/style/style_vars.module.css"
 
-beforeEach(async () => {
-  await updateLocationHash("#function-viewer")
-})
-
-afterEach(async () => {
-  await updateLocationHash("#function-viewer")
-})
-
 describe("HtmlOverlay", () => {
-  it("renders children and hides the reset button at the default view", async () => {
+  it("renders children and hides the reset button when not moved", async () => {
+    const onReset = vi.fn()
     const screen = await render(
       <div className={styleVars.style_vars} style={{ position: "relative", width: "400px", height: "300px" }}>
-        <HtmlOverlay>
+        <HtmlOverlay isMoved={false} onReset={onReset}>
           <span>overlay child</span>
         </HtmlOverlay>
       </div>,
@@ -28,11 +21,11 @@ describe("HtmlOverlay", () => {
     expect(screen.getByRole("button", { name: "Reset view to origin" }).query()).toBeNull()
   })
 
-  it("shows the reset button when moved and resets center and scale on click", async () => {
-    await updateLocationHash("#function-viewer?center=-2.4000,1.2000&scale=0.581")
+  it("shows the reset button when moved and calls onReset on click", async () => {
+    const onReset = vi.fn()
     const screen = await render(
       <div className={styleVars.style_vars} style={{ position: "relative", width: "400px", height: "300px" }}>
-        <HtmlOverlay />
+        <HtmlOverlay isMoved={true} onReset={onReset} />
       </div>,
     )
 
@@ -41,7 +34,6 @@ describe("HtmlOverlay", () => {
 
     await button.click()
 
-    await expect.poll(() => button.query()).toBeNull()
-    expect(window.location.hash).toBe("#function-viewer")
+    expect(onReset).toHaveBeenCalledTimes(1)
   })
 })

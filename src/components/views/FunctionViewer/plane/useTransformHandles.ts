@@ -1,20 +1,21 @@
 import { useSetAtom } from "jotai"
 import { useRef } from "react"
 
-import { useQueryParam } from "#src/components/router/queryParamAtom"
+import { useParam } from "#src/components/router/queryParamAtom"
 import type { PlotHandle, PlotPoint } from "#src/components/views/CartesianPlane/draw/drawCartesianPlane"
 
 import { baseFunctions, unitX } from "../state/baseFunctions"
-import { aParam, bParam, funcParam, hParam, kParam } from "../state/queryParams"
+import { useFunctionViewerParams } from "../state/paramsContext"
 import { hoverAtom, scrubModeAtoms } from "../state/state"
 import { type Transform, unitPoint } from "./transformCurves"
 
 export const useTransformHandles = (shown: Transform): PlotHandle[] => {
-  const [func] = useQueryParam(funcParam)
-  const [a, setA, flushA] = useQueryParam(aParam)
-  const [b, setB, flushB] = useQueryParam(bParam)
-  const [h, setH, flushH] = useQueryParam(hParam)
-  const [k, setK, flushK] = useQueryParam(kParam)
+  const params = useFunctionViewerParams()
+  const [func] = useParam(params.func)
+  const [a, setA, flushA] = useParam(params.a)
+  const [b, setB, flushB] = useParam(params.b)
+  const [h, setH, flushH] = useParam(params.h)
+  const [k, setK, flushK] = useParam(params.k)
   const setHover = useSetAtom(hoverAtom)
   const setAMode = useSetAtom(scrubModeAtoms.a)
   const setBMode = useSetAtom(scrubModeAtoms.b)

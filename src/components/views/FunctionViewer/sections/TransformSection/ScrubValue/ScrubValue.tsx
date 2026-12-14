@@ -2,12 +2,11 @@ import { useAtom, useAtomValue } from "jotai"
 import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { createPortal } from "react-dom"
 
-import { useQueryParam } from "#src/components/router/queryParamAtom.ts"
 import { ArrowKey, Key, Tip } from "#src/components/ui/Tip.tsx"
 import { formatNumber, parseNumber } from "#src/util/format.ts"
 import { selectNothingUntilRelease } from "#src/util/pointer/selectNothing.ts"
 
-import { transformParams } from "../../../state/queryParams.ts"
+import { useTransformParam } from "../../../state/paramsContext.ts"
 import { highlightAtoms, scrubModeAtoms, type ScrubMode, type TransformParam } from "../../../state/state.ts"
 import { Ruler } from "./Ruler.tsx"
 import { nudged, scrubbed, scrubMode, wheelDx } from "./scrub.ts"
@@ -55,8 +54,7 @@ const TypingTip = ({ anchorStyle }: { anchorStyle: CSSProperties }) => (
 
 export const ScrubValue = ({ id, param }: { id: string; param: TransformParam }) => {
   const isScale = param === "a" || param === "b"
-  const urlParam = transformParams[param]
-  const [value, setValue, flush] = useQueryParam(urlParam)
+  const [value, setValue, flush, defaultValue] = useTransformParam(param)
   const [mode, setMode] = useAtom(scrubModeAtoms[param])
   const lit = useAtomValue(highlightAtoms[param])
 
@@ -284,8 +282,8 @@ export const ScrubValue = ({ id, param }: { id: string; param: TransformParam })
     clearHover()
     setDraft(null)
     inputRef.current?.blur()
-    valueRef.current = urlParam.defaultValue
-    setValue(urlParam.defaultValue, { flush: true })
+    valueRef.current = defaultValue
+    setValue(defaultValue, { flush: true })
   }
 
   const anchorStyle = { positionAnchor: `--${id}` } as CSSProperties
@@ -357,10 +355,7 @@ export const ScrubValue = ({ id, param }: { id: string; param: TransformParam })
       {typing
         ? createPortal(<TypingTip anchorStyle={anchorStyle} />, document.body)
         : hovered && mode === null
-          ? createPortal(
-              <HoverTip anchorStyle={anchorStyle} defaultValue={urlParam.defaultValue} />,
-              document.body,
-            )
+          ? createPortal(<HoverTip anchorStyle={anchorStyle} defaultValue={defaultValue} />, document.body)
           : null}
     </>
   )

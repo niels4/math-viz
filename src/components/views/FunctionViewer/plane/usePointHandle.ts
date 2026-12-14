@@ -1,15 +1,14 @@
 import { useSetAtom } from "jotai"
 import { useRef } from "react"
 
-import { useQueryParam } from "#src/components/router/queryParamAtom"
 import type { PlotHandleMouseHandlers } from "#src/components/views/CartesianPlane/draw/drawCartesianPlane"
 
 import { quantize } from "../sections/PointsSection/format"
-import { pParam } from "../state/queryParams"
+import { usePParam } from "../state/paramsContext"
 import { pDraggingAtom } from "../state/state"
 
 export const usePointHandle = (): PlotHandleMouseHandlers => {
-  const [p, setP, flushP] = useQueryParam(pParam)
+  const [p, setP, flushP] = usePParam()
   const setPDragging = useSetAtom(pDraggingAtom)
   const grabRef = useRef(0)
 

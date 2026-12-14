@@ -1,7 +1,17 @@
 import { atom, type Atom, type PrimitiveAtom } from "jotai"
 
+import type { VisibleRange } from "#src/components/views/CartesianPlane/state"
+
+import type { FunctionSlug } from "./baseFunctions"
+
 export type TransformParam = "a" | "b" | "h" | "k"
 export type ScrubMode = "coarse" | "snap"
+
+export const DEFAULT_FUNC: FunctionSlug = "x3"
+export const DEFAULT_TRANSFORMS: Record<TransformParam, number> = { a: 1, b: 1, h: 0, k: 0 }
+export const DEFAULT_P = 2
+
+export const visibleRangeAtom = atom<VisibleRange | null>(null)
 
 const windowSize = () => ({ width: window.innerWidth, height: window.innerHeight })
 

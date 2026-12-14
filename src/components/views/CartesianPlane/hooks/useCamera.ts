@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react"
 
-import { unscaledUnitSize } from "../constants"
-import { maxScale, minScale } from "../queryParams"
+import { maxScale, minScale, unscaledUnitSize } from "../constants"
 
 const scaleSpeed = 0.001
 const zoomRate = 0.012

@@ -1,11 +1,42 @@
 import { useCallback, useRef } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { useQueryParam } from "#src/components/router/queryParamAtom"
+import { queryParamAtom, useQueryParam } from "#src/components/router/queryParamAtom"
 import { act, renderHook, updateLocationHash } from "#test"
 
-import { centerParam, scaleParam } from "../queryParams"
+import { defaultCenter, defaultScale, maxScale, minScale } from "../constants"
 import { useCamera } from "./useCamera"
+
+const centerParam = queryParamAtom<[number, number]>("center", {
+  parse: (raw) => {
+    if (raw == null) {
+      return undefined
+    }
+    const parts = raw.split(",")
+    if (parts.length !== 2) {
+      return undefined
+    }
+    const x = Number(parts[0])
+    const y = Number(parts[1])
+    return Number.isFinite(x) && Number.isFinite(y) ? [x, y] : undefined
+  },
+  serialize: ([x, y]) => `${x.toFixed(4)},${y.toFixed(4)}`,
+  defaultValue: defaultCenter,
+  debounceMs: 200,
+})
+
+const scaleParam = queryParamAtom<number>("scale", {
+  parse: (raw) => {
+    if (raw == null) {
+      return undefined
+    }
+    const n = Number(raw)
+    return Number.isFinite(n) && n >= minScale && n <= maxScale ? n : undefined
+  },
+  serialize: (v) => String(Number(v.toPrecision(3))),
+  defaultValue: defaultScale,
+  debounceMs: 200,
+})
 
 const makeCanvas = (width = 400, height = 300): HTMLCanvasElement => {
   const canvas = document.createElement("canvas")

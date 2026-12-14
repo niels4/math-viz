@@ -40,7 +40,7 @@ This overwrites `generated/routes.ts` (imported by `src/main.tsx` and `#generate
 Place the view implementation under `src/components/views/<ViewName>/`:
 
 - `<ViewName>.tsx` and `<ViewName>.module.css`
-- Optional `state/state.ts` for non-URL Jotai atoms and `state/queryParams.ts` for `queryParamAtom` definitions
+- Optional `state/state.ts` for non-URL Jotai atoms (define `queryParamAtom` bindings in `src/pages/<slug>.page.tsx` and pass them down to the view as props)
 - `<ViewName>.test.tsx`
 
 Observe these module rules:

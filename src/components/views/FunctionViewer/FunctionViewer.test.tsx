@@ -1,6 +1,7 @@
 import { getDefaultStore } from "jotai"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
+import FunctionViewerPage from "#src/pages/function-viewer.page"
 import { act, isBrowser, render, toElement, updateLocationHash } from "#test"
 
 import { FunctionViewer } from "./FunctionViewer"
@@ -105,7 +106,7 @@ describe("FunctionViewer", () => {
     await updateLocationHash("#function-viewer?func=x2&a=2&h=1&k=-3")
     const screen = await render(
       <div className={styleVars.style_vars}>
-        <FunctionViewer />
+        <FunctionViewerPage />
       </div>,
     )
     const root = screen.container.querySelector('[data-testid="function-viewer-view"]') as HTMLDivElement
@@ -141,7 +142,7 @@ describe("FunctionViewer", () => {
     await updateLocationHash("#function-viewer?func=x2&a=2&h=1&k=-3&p=2")
     const screen = await render(
       <div className={styleVars.style_vars}>
-        <FunctionViewer />
+        <FunctionViewerPage />
       </div>,
     )
 
@@ -167,7 +168,7 @@ describe("FunctionViewer", () => {
       await updateLocationHash("#function-viewer?func=x2&a=2&h=1&k=-3&p=-1.5")
       const screen = await render(
         <div className={styleVars.style_vars}>
-          <FunctionViewer />
+          <FunctionViewerPage />
         </div>,
       )
 
@@ -260,7 +261,7 @@ describe("FunctionViewer", () => {
       await updateLocationHash("#function-viewer?func=x2&a=2&h=1&k=-3")
       const screen = await render(
         <div className={styleVars.style_vars}>
-          <FunctionViewer />
+          <FunctionViewerPage />
         </div>,
       )
 
@@ -303,7 +304,7 @@ describe("FunctionViewer", () => {
     await updateLocationHash("#function-viewer?func=x2&a=2")
     const screen = await render(
       <div className={styleVars.style_vars}>
-        <FunctionViewer />
+        <FunctionViewerPage />
       </div>,
     )
 
@@ -356,7 +357,7 @@ describe("FunctionViewer", () => {
       await updateLocationHash("#function-viewer?func=x2&a=2")
       const screen = await render(
         <div className={styleVars.style_vars}>
-          <FunctionViewer />
+          <FunctionViewerPage />
         </div>,
       )
 
@@ -413,11 +414,24 @@ describe("FunctionViewer", () => {
 
   it("exposes Transform and Points regions without extra header, aside, or main landmarks", async () => {
     await updateLocationHash("#function-viewer")
-    const screen = await render(<FunctionViewer />)
+    const screen = await render(<FunctionViewerPage />)
 
     await expect.element(screen.getByRole("region", { name: "Transform" })).toBeInTheDocument()
     await expect.element(screen.getByRole("region", { name: "Points" })).toBeInTheDocument()
     expect(screen.container.querySelector("header, aside, main")).toBeNull()
+
+    await screen.unmount()
+  })
+
+  it("renders FunctionViewer standalone from props without reading or writing the URL hash", async () => {
+    await setViewport(1440, 900)
+    await updateLocationHash("#other-route?func=sinx&a=5")
+    const screen = await render(<FunctionViewer initial={{ func: "x2", a: 2, h: 1, k: -3 }} />)
+
+    await expect.element(screen.getByRole("radio", { name: "x²" })).toBeChecked()
+    await screen.getByRole("radio", { name: "x" }).click()
+    await expect.element(screen.getByRole("radio", { name: "x" })).toBeChecked()
+    expect(window.location.hash).toBe("#other-route?func=sinx&a=5")
 
     await screen.unmount()
   })

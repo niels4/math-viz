@@ -1,9 +1,8 @@
 import cn from "classnames"
 import type { ReactNode } from "react"
 
-import { useQueryParam } from "#src/components/router/queryParamAtom.ts"
-
-import { funcParam, type FunctionSlug } from "../../state/queryParams"
+import type { FunctionSlug } from "../../state/baseFunctions"
+import { useFuncParam } from "../../state/paramsContext"
 import { FunctionReadout } from "./FunctionReadout"
 
 import sectionStyle from "../section.module.css"
@@ -38,7 +37,7 @@ const OPTIONS: readonly { slug: FunctionSlug; label: ReactNode }[] = [
 ]
 
 export const FunctionSelector = () => {
-  const [func, setFunc] = useQueryParam(funcParam)
+  const [func, setFunc] = useFuncParam()
 
   return (
     <div className={cn(sectionStyle.section, style.function_selector_wrapper)}>

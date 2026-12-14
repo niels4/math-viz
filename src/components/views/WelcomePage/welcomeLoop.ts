@@ -4,7 +4,7 @@ import {
   scrubbed,
   SHIFT_PER_PX,
 } from "#src/components/views/FunctionViewer/sections/TransformSection/ScrubValue/scrub"
-import type { FunctionSlug } from "#src/components/views/FunctionViewer/state/queryParams"
+import type { FunctionSlug } from "#src/components/views/FunctionViewer/state/baseFunctions"
 import type { TransformParam } from "#src/components/views/FunctionViewer/state/state"
 
 export type LoopState = Transform & { func: FunctionSlug }

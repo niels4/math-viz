@@ -1,46 +1,47 @@
 import { getDefaultStore } from "jotai"
 import { afterEach, describe, expect, it } from "vitest"
 
-import { act, isBrowser, render, updateLocationHash } from "#test"
+import { act, isBrowser, render } from "#test"
 
+import { FunctionViewerParamsProvider } from "../../state/FunctionViewerParamsProvider"
+import type { InitialFunctionViewerValues } from "../../state/paramsContext"
 import { highlightAtoms, jumpsAtom, type TransformParam } from "../../state/state.ts"
 import { TransformRow } from "./TransformRow.tsx"
 
-const renderRow = async (param: TransformParam) => {
+const renderRow = async (param: TransformParam, initial?: InitialFunctionViewerValues) => {
   const store = getDefaultStore()
   const result = await render(
-    <div style={{ width: 334 }}>
-      <TransformRow param={param} />
-    </div>,
+    <FunctionViewerParamsProvider initial={initial}>
+      <div style={{ width: 334 }}>
+        <TransformRow param={param} />
+      </div>
+    </FunctionViewerParamsProvider>,
   )
   const row = result.container.querySelector(`[data-param="${param}"]`) as HTMLDivElement
   return { ...result, store, row }
 }
 
-afterEach(async () => {
+afterEach(() => {
   getDefaultStore().set(jumpsAtom, [])
-  await updateLocationHash("")
 })
 
 describe("TransformRow", () => {
   it("renders flip button only on scale rows and keeps a constant 24 px reset slot", async () => {
-    await updateLocationHash("#function-viewer?a=1&k=0")
-    const scaleRow = await renderRow("a")
+    const scaleRow = await renderRow("a", { a: 1, k: 0 })
     expect(scaleRow.row.querySelector('button[aria-label="Flip upside down"]')).not.toBeNull()
     expect(scaleRow.row.querySelector('button[aria-label^="Reset"]')).toBeNull()
     await scaleRow.unmount()
 
-    const shiftRow = await renderRow("k")
+    const shiftRow = await renderRow("k", { a: 1, k: 0 })
     expect(shiftRow.row.querySelector('button[aria-label="Flip upside down"]')).toBeNull()
     expect(shiftRow.row.querySelector('button[aria-label="Mirror left to right"]')).toBeNull()
     await shiftRow.unmount()
   })
 
   it("blurs flip button on pointer click but keeps focus on keyboard activation", async () => {
-    await updateLocationHash("#function-viewer?a=2")
-    const { row, store, unmount } = await renderRow("a")
+    const { row, store, unmount } = await renderRow("a", { a: 2 })
     const flip = row.querySelector('button[aria-label="Flip upside down"]') as HTMLButtonElement
-    await expect.poll(() => (row.querySelector("input") as HTMLInputElement).value).toBe("2.00")
+    expect((row.querySelector("input") as HTMLInputElement).value).toBe("2.00")
 
     await act(() => {
       flip.focus()
@@ -68,10 +69,9 @@ describe("TransformRow", () => {
   })
 
   it("resets a changed row with tabIndex -1 and pushes a jump", async () => {
-    await updateLocationHash("#function-viewer?k=-3")
-    const { row, store, unmount } = await renderRow("k")
-    await expect.poll(() => row.querySelector('button[aria-label="Reset y shift to 0"]')).not.toBeNull()
+    const { row, store, unmount } = await renderRow("k", { k: -3 })
     const reset = row.querySelector('button[aria-label="Reset y shift to 0"]') as HTMLButtonElement
+    expect(reset).not.toBeNull()
     expect(reset.tabIndex).toBe(-1)
 
     await act(() => {
@@ -79,14 +79,13 @@ describe("TransformRow", () => {
     })
     expect(store.get(jumpsAtom)).toEqual([{ param: "k", from: -3, to: 0 }])
     expect(row.querySelector('button[aria-label="Reset y shift to 0"]')).toBeNull()
-    await expect.poll(() => window.location.hash).not.toContain("k=")
+    expect((row.querySelector("input") as HTMLInputElement).value).toBe("0.00")
 
     await unmount()
   })
 
   it("syncs hover and focus with highlightAtoms", async () => {
-    await updateLocationHash("#function-viewer?h=1")
-    const { row, store, unmount } = await renderRow("h")
+    const { row, store, unmount } = await renderRow("h", { h: 1 })
     expect(store.get(highlightAtoms.h)).toBe(false)
     expect(row.hasAttribute("data-lit")).toBe(false)
 
@@ -120,9 +119,7 @@ describe("TransformRow", () => {
   it.runIf(isBrowser())(
     "keeps flip button position fixed when reset button appears, disappears, or hides during drag",
     async () => {
-      await updateLocationHash("#function-viewer?a=2")
-      const { row, unmount } = await renderRow("a")
-      await expect.poll(() => row.querySelector('button[aria-label="Reset y scale to 1"]')).not.toBeNull()
+      const { row, unmount } = await renderRow("a", { a: 2 })
       const flip = row.querySelector('button[aria-label="Flip upside down"]') as HTMLButtonElement
       const reset = row.querySelector('button[aria-label="Reset y scale to 1"]') as HTMLButtonElement
       const box = row.querySelector("input")?.parentElement as HTMLDivElement

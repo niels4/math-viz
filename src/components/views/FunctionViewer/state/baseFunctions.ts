@@ -1,4 +1,8 @@
-import type { FunctionSlug } from "./queryParams"
+export const FUNCTION_SLUGS = ["x1", "x2", "x3", "sinx"] as const
+export type FunctionSlug = (typeof FUNCTION_SLUGS)[number]
+
+export const isFunctionSlug = (raw: string): raw is FunctionSlug =>
+  (FUNCTION_SLUGS as readonly string[]).includes(raw)
 
 export const baseFunctions: Record<FunctionSlug, (x: number) => number> = {
   x1: (x) => x,

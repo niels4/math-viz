@@ -1,16 +1,18 @@
 import { getDefaultStore } from "jotai"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { centerParam, scaleParam } from "#src/components/views/CartesianPlane/queryParams"
-import { planeSizeAtom } from "#src/components/views/CartesianPlane/state"
+import { computeVisibleRange } from "#src/components/views/CartesianPlane/state"
 import { MINUS } from "#src/util/format"
-import { act, render, toElement, updateLocationHash } from "#test"
+import { act, render, toElement } from "#test"
 
-import { aParam, bParam, funcParam, hParam, kParam, pParam } from "../../state/queryParams"
-import { pDraggingAtom, scrubModeAtoms } from "../../state/state"
+import { FunctionViewerParamsProvider } from "../../state/FunctionViewerParamsProvider"
+import { createLocalFunctionViewerParams, type InitialFunctionViewerValues } from "../../state/paramsContext"
+import { pDraggingAtom, scrubModeAtoms, visibleRangeAtom } from "../../state/state"
 import { PRow } from "./PRow"
 
 const store = getDefaultStore()
+
+const initialTestParams: InitialFunctionViewerValues = { func: "x2", a: 2, b: 1, h: 1, k: -3, p: 2 }
 
 const setWindowSize = (width: number, height: number) => {
   Object.defineProperty(window, "innerWidth", { value: width, writable: true, configurable: true })
@@ -20,15 +22,7 @@ const setWindowSize = (width: number, height: number) => {
 
 const resetState = () => {
   setWindowSize(1440, 900)
-  store.set(planeSizeAtom, { width: 1034, height: 790 })
-  store.set(centerParam.atom, [0, 0])
-  store.set(scaleParam.atom, 0.5)
-  store.set(funcParam.atom, "x2")
-  store.set(aParam.atom, 2)
-  store.set(bParam.atom, 1)
-  store.set(hParam.atom, 1)
-  store.set(kParam.atom, -3)
-  store.set(pParam.atom, 2)
+  store.set(visibleRangeAtom, computeVisibleRange(1034, 790, [0, 0], 0.5))
   store.set(pDraggingAtom, false)
   store.set(scrubModeAtoms.a, null)
   store.set(scrubModeAtoms.b, null)
@@ -36,21 +30,62 @@ const resetState = () => {
   store.set(scrubModeAtoms.k, null)
 }
 
-beforeEach(async () => {
-  await updateLocationHash("#function-viewer?func=x2&a=2&h=1&k=-3")
+const renderPRow = async (initial: InitialFunctionViewerValues = initialTestParams) => {
+  const onPFlush = vi.fn()
+  const params = createLocalFunctionViewerParams(initial, { p: onPFlush })
+
+  const screen = await render(
+    <FunctionViewerParamsProvider params={params}>
+      <PRow />
+    </FunctionViewerParamsProvider>,
+  )
+  return {
+    screen,
+    getParams: () => ({
+      func: store.get(params.func.atom),
+      a: store.get(params.a.atom),
+      b: store.get(params.b.atom),
+      h: store.get(params.h.atom),
+      k: store.get(params.k.atom),
+      p: store.get(params.p.atom),
+    }),
+    patch: (p: InitialFunctionViewerValues) => {
+      if (p.func !== undefined) {
+        store.set(params.func.atom, p.func)
+      }
+      if (p.a !== undefined) {
+        store.set(params.a.atom, p.a)
+      }
+      if (p.b !== undefined) {
+        store.set(params.b.atom, p.b)
+      }
+      if (p.h !== undefined) {
+        store.set(params.h.atom, p.h)
+      }
+      if (p.k !== undefined) {
+        store.set(params.k.atom, p.k)
+      }
+      if (p.p !== undefined) {
+        store.set(params.p.atom, p.p)
+      }
+    },
+    onPFlush,
+  }
+}
+
+beforeEach(() => {
   resetState()
 })
 
-afterEach(async () => {
+afterEach(() => {
   vi.useRealTimers()
   vi.restoreAllMocks()
   resetState()
-  await updateLocationHash("#function-viewer")
 })
 
 describe("PRow", () => {
   it("renders pinned readout, directional off-view side with diagonal vertical tie-break, and scientific notation", async () => {
-    const screen = await render(<PRow />)
+    const { screen, patch } = await renderPRow()
 
     expect(screen.getByText("pinned").query()).not.toBeNull()
     const input = toElement(screen.getByLabelText("x of P, value")) as HTMLInputElement
@@ -58,44 +93,33 @@ describe("PRow", () => {
     expect(screen.getByText(`${MINUS}1.00`).query()).not.toBeNull()
 
     await act(async () => {
-      store.set(pParam.atom, 4)
+      patch({ p: 4 })
     })
     expect(screen.getByText("above the view").query()).not.toBeNull()
 
     await act(async () => {
-      store.set(pParam.atom, 2)
-      store.set(kParam.atom, -40)
+      patch({ p: 2, k: -40 })
     })
     expect(screen.getByText("below the view").query()).not.toBeNull()
 
     await act(async () => {
-      store.set(funcParam.atom, "sinx")
-      store.set(aParam.atom, 1)
-      store.set(hParam.atom, 0)
-      store.set(kParam.atom, 0)
-      store.set(pParam.atom, -20)
+      patch({ func: "sinx", a: 1, h: 0, k: 0, p: -20 })
     })
     expect(screen.getByText("left of the view").query()).not.toBeNull()
 
     await act(async () => {
-      store.set(pParam.atom, 20)
+      patch({ p: 20 })
     })
     expect(screen.getByText("right of the view").query()).not.toBeNull()
 
     await act(async () => {
-      store.set(planeSizeAtom, { width: 500, height: 400 })
-      store.set(scaleParam.atom, 1)
-      store.set(funcParam.atom, "x1")
-      store.set(kParam.atom, -2)
-      store.set(pParam.atom, 12)
+      store.set(visibleRangeAtom, computeVisibleRange(500, 400, [0, 0], 1))
+      patch({ func: "x1", k: -2, p: 12 })
     })
     expect(screen.getByText("above the view").query()).not.toBeNull()
 
     await act(async () => {
-      store.set(funcParam.atom, "x3")
-      store.set(aParam.atom, 100)
-      store.set(kParam.atom, 0)
-      store.set(pParam.atom, 20)
+      patch({ func: "x3", a: 100, k: 0, p: 20 })
     })
     const sciNumber = toElement(screen.getByText(/8\.00×10/))
     expect(sciNumber.textContent).toBe("8.00×105")
@@ -103,7 +127,7 @@ describe("PRow", () => {
   })
 
   it("opens XField, nudges with Arrow keys, validates on Enter, reverts on Escape, and commits on Enter/blur", async () => {
-    const screen = await render(<PRow />)
+    const { screen, getParams, onPFlush } = await renderPRow()
     const input = toElement(screen.getByLabelText("x of P, value")) as HTMLInputElement
     const slider = toElement(screen.getByRole("slider", { name: "x of P" }))
 
@@ -140,7 +164,7 @@ describe("PRow", () => {
     expect(input.getAttribute("data-editing")).toBeNull()
     expect(input.value).toBe("2.00")
     expect(document.activeElement).toBe(slider)
-    expect(window.location.hash).toBe("#function-viewer?func=x2&a=2&h=1&k=-3")
+    expect(getParams().p).toBe(2)
 
     await act(async () => {
       input.focus()
@@ -154,7 +178,8 @@ describe("PRow", () => {
     expect(input.getAttribute("data-editing")).toBeNull()
     expect(input.value).toBe("5.00")
     expect(document.activeElement).toBe(slider)
-    expect(window.location.hash).toBe("#function-viewer?func=x2&a=2&h=1&k=-3&p=5")
+    expect(getParams().p).toBe(5)
+    expect(onPFlush).toHaveBeenCalled()
 
     await act(async () => {
       input.focus()
@@ -184,11 +209,11 @@ describe("PRow", () => {
 
   it("shows the moved badge during transform drags, lingers 600 ms after release, and clears on external changes", async () => {
     vi.useFakeTimers()
-    const screen = await render(<PRow />)
+    const { screen, patch } = await renderPRow()
 
     await act(async () => {
       store.set(scrubModeAtoms.k, "coarse")
-      store.set(kParam.atom, -2.2)
+      patch({ k: -2.2 })
     })
     expect(screen.getByText("moved").query()).not.toBeNull()
     expect(screen.getByText("+0.80").query()).not.toBeNull()
@@ -210,22 +235,22 @@ describe("PRow", () => {
 
     await act(async () => {
       store.set(scrubModeAtoms.k, "coarse")
-      store.set(kParam.atom, -1.7)
+      patch({ k: -1.7 })
     })
     expect(screen.getByText("+0.50").query()).not.toBeNull()
 
     await act(async () => {
       store.set(scrubModeAtoms.k, null)
-      store.set(pParam.atom, 3)
+      patch({ p: 3 })
     })
     expect(screen.getByText("moved").query()).toBeNull()
 
     await act(async () => {
-      store.set(hParam.atom, 3)
+      patch({ h: 3 })
     })
     await act(async () => {
       store.set(scrubModeAtoms.b, "coarse")
-      store.set(bParam.atom, 2)
+      patch({ b: 2 })
     })
     expect(screen.getByText("moved").query()).toBeNull()
   })
@@ -234,7 +259,7 @@ describe("PRow", () => {
     await act(async () => {
       setWindowSize(402, 874)
     })
-    const screen = await render(<PRow />)
+    const { screen, getParams } = await renderPRow()
 
     expect(screen.getByLabelText("x of P, value").query()).toBeNull()
     const resetBtn = screen.getByRole("button", { name: "Reset all" })
@@ -244,9 +269,9 @@ describe("PRow", () => {
       await resetBtn.click()
     })
     expect(screen.getByRole("button", { name: "Reset all" }).query()).toBeNull()
-    expect(store.get(aParam.atom)).toBe(1)
-    expect(store.get(hParam.atom)).toBe(0)
-    expect(store.get(kParam.atom)).toBe(0)
-    expect(store.get(pParam.atom)).toBe(2)
+    expect(getParams().a).toBe(1)
+    expect(getParams().h).toBe(0)
+    expect(getParams().k).toBe(0)
+    expect(getParams().p).toBe(2)
   })
 })
