@@ -7,7 +7,6 @@ coverage
 __screenshots__
 dist
 dist-ssr
-docs
 *.local
 .local
 

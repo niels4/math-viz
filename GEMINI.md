@@ -47,6 +47,6 @@ Interactive mathematics visualization web app built with React 19, TypeScript 7,
 
 ## Git hygiene
 
-- Keep `.local/`, `docs/`, and `coverage/` untracked.
+- Keep `.local/` and `coverage/` untracked.
 - End every commit message with `Co-Authored-By: Gemini <noreply@google.com>`.
 - Commit cleanly on working branches; merge into `main` only on explicit approval.
