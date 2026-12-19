@@ -14,6 +14,7 @@ declare const styles: {
   readonly "divider": string;
   readonly "feature": string;
   readonly "grid": string;
+  readonly "grid_two": string;
   readonly "heading": string;
   readonly "hero": string;
   readonly "hero_image": string;

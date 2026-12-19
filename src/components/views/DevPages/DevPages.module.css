@@ -284,6 +284,16 @@
   gap: 16px;
 }
 
+.grid_two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+
+  @media (width < 760px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .lab_grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));

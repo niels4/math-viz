@@ -42,4 +42,17 @@ export const figma: Phase = {
   cta: { label: "Open the design in Figma", href: figmaPage },
 }
 
-export const phases: readonly Phase[] = [concept, figma]
+export const webApp: Phase = {
+  route: "dev/web-app",
+  name: "Gemini Web App",
+  colour: "var(--ordinal-02)",
+  story:
+    "A Gemini coding agent built the React 19, TypeScript 7, and Canvas 2D web app directly from the Figma boards and anti-jank specs, keeping state boundaries clean and verifying pointer motion, color accuracy, and accessibility across three browser engines.",
+  card: {
+    title: "Building the web app with Gemini",
+    text: "Strict TypeScript 7, single-loop Canvas 2D in display-p3, and automated cross-browser anti-jank verification.",
+    image: progression("03-web-app/function-viewer-dark.jpg"),
+  },
+}
+
+export const phases: readonly Phase[] = [concept, figma, webApp]
