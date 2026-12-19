@@ -1,0 +1,105 @@
+import { afterEach, describe, expect, it } from "vitest"
+
+import routes from "#generated/routes"
+import { Router } from "#src/components/router/Router"
+import { isBrowser, render, toElement, updateLocationHash } from "#test"
+
+import { DevContents } from "./DevContents"
+
+import styleVars from "#src/style/style_vars.module.css"
+
+afterEach(async () => {
+  await updateLocationHash("")
+})
+
+describe("Developer pages", () => {
+  it("opens Step 1 from its card on the contents page and returns to all steps", async () => {
+    await updateLocationHash("dev")
+    const screen = await render(<Router routes={routes} />)
+
+    await expect.element(screen.getByRole("heading", { name: "How I built MathViz" })).toBeVisible()
+    await expect.element(screen.getByRole("heading", { name: "Concept & Prototype", level: 2 })).toBeVisible()
+
+    await screen.getByRole("link", { name: /^Concept art, tokens, and first prototype/ }).click()
+    await expect.element(screen.getByRole("heading", { name: "Concept & Prototype", level: 1 })).toBeVisible()
+    expect(window.location.hash).toBe("#dev/concept")
+
+    await screen.getByRole("link", { name: "All steps" }).click()
+    await expect.element(screen.getByRole("heading", { name: "How I built MathViz" })).toBeVisible()
+    expect(window.location.hash).toBe("#dev")
+  })
+
+  it("returns to the contents from the Developer pages title on Step 1", async () => {
+    await updateLocationHash("dev/concept")
+    const screen = await render(<Router routes={routes} />)
+
+    await expect.element(screen.getByRole("heading", { name: "Concept & Prototype", level: 1 })).toBeVisible()
+
+    await screen.getByRole("link", { name: "Developer pages" }).click()
+    await expect.element(screen.getByRole("heading", { name: "How I built MathViz" })).toBeVisible()
+    expect(window.location.hash).toBe("#dev")
+  })
+
+  it("renders concept art, font and color labs, and the live React prototype inside Step 1", async () => {
+    await updateLocationHash("dev/concept")
+    const screen = await render(<Router routes={routes} />)
+
+    await expect.element(screen.getByRole("heading", { name: "Concept art", level: 2 })).toBeVisible()
+    await expect.element(screen.getByRole("heading", { name: "Typography", level: 2 })).toBeVisible()
+    await expect.element(screen.getByRole("heading", { name: "Color themes", level: 2 })).toBeVisible()
+    await expect
+      .element(screen.getByRole("heading", { name: "Interactive prototype", level: 2 }))
+      .toBeVisible()
+
+    await expect
+      .element(screen.getByRole("link", { name: /^Numbers and math · 15 fonts/ }))
+      .toHaveAttribute("href", "dev/progression/02-fonts/lab/fonts/galleries/mathviz-numerals.html")
+    await expect
+      .element(screen.getByRole("link", { name: /^MathViz themes · 6 themes/ }))
+      .toHaveAttribute("href", "dev/progression/03-colors/lab/colors/galleries/math-viz.html")
+
+    await expect.element(screen.getByRole("heading", { name: "Function Transforms" })).toBeVisible()
+    expect(window.location.hash).toBe("#dev/concept")
+  })
+
+  it.runIf(isBrowser())("opens Step 1 at its top after scrolling the contents page", async () => {
+    const { page } = await import("vitest/browser")
+    await page.viewport(1440, 600)
+    await updateLocationHash("dev")
+    const screen = await render(<Router routes={routes} />)
+
+    const card = screen.getByRole("link", { name: /^Concept art, tokens, and first prototype/ })
+    await expect.element(card).toBeVisible()
+    card.element().scrollIntoView()
+    expect(window.scrollY).toBeGreaterThan(0)
+
+    await card.click()
+    await expect.element(screen.getByRole("heading", { name: "Concept & Prototype", level: 1 })).toBeVisible()
+    expect(window.scrollY).toBe(0)
+  })
+
+  it.runIf(isBrowser())(
+    "leaves a 16 px margin around the contents page on a phone and on a desktop",
+    async () => {
+      const { page } = await import("vitest/browser")
+      await page.viewport(844, 390)
+      const screen = await render(
+        <div className={styleVars.style_vars}>
+          <DevContents />
+        </div>,
+      )
+      const topBar = toElement(screen.getByRole("link", { name: "MathViz home" })).parentElement
+      const margin = () => {
+        const pageBox = topBar?.parentElement?.getBoundingClientRect()
+        const barBox = topBar?.getBoundingClientRect()
+        return pageBox === undefined || barBox === undefined
+          ? null
+          : [barBox.left - pageBox.left, barBox.top - pageBox.top]
+      }
+      await expect.poll(margin).toEqual([16, 16])
+
+      await page.viewport(1280, 800)
+      await expect.poll(margin).toEqual([16, 16])
+    },
+  )
+})

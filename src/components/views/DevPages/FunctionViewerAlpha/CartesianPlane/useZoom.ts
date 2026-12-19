@@ -1,0 +1,158 @@
+import type { RefObject } from "react"
+import { useEffect, useRef, useState } from "react"
+
+import { useLiveValue } from "../hooks/useLiveValue.ts"
+import type { PinchState, PointerPoint, ViewState } from "./types.ts"
+import type { PanApi } from "./usePan.ts"
+import { normalizeWheelDelta, pinchView, wheelView } from "./util.ts"
+
+export function useZoom({ canvasRef, pan }: { canvasRef: RefObject<HTMLCanvasElement | null>; pan: PanApi }) {
+  const {
+    panX,
+    panY,
+    setPanX,
+    setPanY,
+    stopInertia,
+    beginDrag,
+    trackDrag,
+    releaseDrag,
+    cancelDrag,
+    adoptRemainingDrag,
+  } = pan
+  const [zoom, setZoom] = useState(50)
+  const zoomRef = useRef(zoom)
+  useEffect(() => {
+    zoomRef.current = zoom
+  }, [zoom])
+
+  const liveViewRef = useLiveValue<ViewState>({ zoom, panX, panY })
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (canvas === null) {
+      return
+    }
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault()
+      stopInertia()
+      const rect = canvas.getBoundingClientRect()
+      const sx = e.clientX - rect.left
+      const sy = e.clientY - rect.top
+      const cx = Math.floor(rect.width / 2)
+      const cy = Math.floor(rect.height / 2)
+      const delta = normalizeWheelDelta(e.deltaY, e.deltaMode)
+      const next = wheelView({
+        ...liveViewRef.current,
+        delta,
+        cursorX: sx,
+        cursorY: sy,
+        centerX: cx,
+        centerY: cy,
+      })
+      if (next === null) {
+        return
+      }
+      liveViewRef.current = next
+      setZoom(next.zoom)
+      setPanX(next.panX)
+      setPanY(next.panY)
+    }
+    canvas.addEventListener("wheel", onWheel, { passive: false })
+    return () => {
+      canvas.removeEventListener("wheel", onWheel)
+    }
+  }, [canvasRef, liveViewRef, setPanX, setPanY, stopInertia])
+
+  const pointersRef = useRef(new Map<number, PointerPoint>())
+  const pinchRef = useRef<PinchState | null>(null)
+
+  const pinchBaseline = (canvas: HTMLCanvasElement) => {
+    const pts = [...pointersRef.current.values()]
+    const p1 = pts[0]
+    const p2 = pts[1]
+    if (p1 === undefined || p2 === undefined) {
+      pinchRef.current = null
+      return
+    }
+    const rect = canvas.getBoundingClientRect()
+    pinchRef.current = {
+      lastDist: Math.hypot(p2.x - p1.x, p2.y - p1.y),
+      lastMidX: (p1.x + p2.x) / 2 - rect.left,
+      lastMidY: (p1.y + p2.y) / 2 - rect.top,
+    }
+  }
+
+  const onPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    stopInertia()
+    e.currentTarget.setPointerCapture(e.pointerId)
+    pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (pointersRef.current.size >= 2) {
+      pinchBaseline(e.currentTarget)
+      cancelDrag()
+      return
+    }
+    beginDrag(e.clientX, e.clientY)
+  }
+
+  const onPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!pointersRef.current.has(e.pointerId)) {
+      return
+    }
+    pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (pointersRef.current.size >= 2 && pinchRef.current !== null) {
+      const pts = [...pointersRef.current.values()]
+      const p1 = pts[0]
+      const p2 = pts[1]
+      if (p1 === undefined || p2 === undefined) {
+        return
+      }
+      const rect = e.currentTarget.getBoundingClientRect()
+      const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y)
+      const midX = (p1.x + p2.x) / 2 - rect.left
+      const midY = (p1.y + p2.y) / 2 - rect.top
+      const pinch = pinchRef.current
+      if (pinch.lastDist === 0 || dist === 0) {
+        pinchRef.current = { lastDist: dist, lastMidX: midX, lastMidY: midY }
+        return
+      }
+      const next = pinchView({
+        view: liveViewRef.current,
+        dist,
+        lastDist: pinch.lastDist,
+        midX,
+        midY,
+        lastMidX: pinch.lastMidX,
+        lastMidY: pinch.lastMidY,
+        rectWidth: rect.width,
+        rectHeight: rect.height,
+      })
+      liveViewRef.current = next
+      setZoom(next.zoom)
+      setPanX(next.panX)
+      setPanY(next.panY)
+      pinchRef.current = { lastDist: dist, lastMidX: midX, lastMidY: midY }
+      return
+    }
+    trackDrag(e.clientX, e.clientY, zoom)
+  }
+
+  const onPointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    pointersRef.current.delete(e.pointerId)
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId)
+    }
+    if (pointersRef.current.size >= 2) {
+      pinchBaseline(e.currentTarget)
+      cancelDrag()
+      return
+    }
+    pinchRef.current = null
+    if (pointersRef.current.size === 1) {
+      adoptRemainingDrag([...pointersRef.current.values()][0])
+      return
+    }
+    releaseDrag(e.clientX, e.clientY, zoomRef)
+  }
+
+  return { zoom, onPointerDown, onPointerMove, onPointerUp }
+}
