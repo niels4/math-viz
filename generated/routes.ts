@@ -2,14 +2,16 @@ import _not_found$0 from "#src/pages/_not_found.page.tsx"
 import _root$1 from "#src/pages/_root.page.tsx"
 import dev$2 from "#src/pages/dev.page.tsx"
 import concept$3 from "#src/pages/dev/concept.page.tsx"
-import function_viewer$4 from "#src/pages/function-viewer.page.tsx"
+import figma$4 from "#src/pages/dev/figma.page.tsx"
+import function_viewer$5 from "#src/pages/function-viewer.page.tsx"
 
 const routes = {
   _not_found: _not_found$0,
   "": _root$1,
   dev: dev$2,
   "dev/concept": concept$3,
-  "function-viewer": function_viewer$4,
+  "dev/figma": figma$4,
+  "function-viewer": function_viewer$5,
 } as const
 
 export default routes

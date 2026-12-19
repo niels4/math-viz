@@ -5,6 +5,7 @@ import { Router } from "#src/components/router/Router"
 import { isBrowser, render, toElement, updateLocationHash } from "#test"
 
 import { DevContents } from "./DevContents"
+import { figmaPage } from "./phases"
 
 import styleVars from "#src/style/style_vars.module.css"
 
@@ -13,14 +14,27 @@ afterEach(async () => {
 })
 
 describe("Developer pages", () => {
-  it("opens Step 1 from its card on the contents page and returns to all steps", async () => {
+  it("opens Step 1 from its card on the contents page and steps to Step 2 and back", async () => {
     await updateLocationHash("dev")
     const screen = await render(<Router routes={routes} />)
 
     await expect.element(screen.getByRole("heading", { name: "How I built MathViz" })).toBeVisible()
     await expect.element(screen.getByRole("heading", { name: "Concept & Prototype", level: 2 })).toBeVisible()
+    await expect
+      .element(screen.getByRole("heading", { name: "Figma & Anti-Jank Specs", level: 2 }))
+      .toBeVisible()
 
     await screen.getByRole("link", { name: /^Concept art, tokens, and first prototype/ }).click()
+    await expect.element(screen.getByRole("heading", { name: "Concept & Prototype", level: 1 })).toBeVisible()
+    expect(window.location.hash).toBe("#dev/concept")
+
+    await screen.getByRole("link", { name: "Step 2 · Figma & Anti-Jank Specs →" }).click()
+    await expect
+      .element(screen.getByRole("heading", { name: "Figma & Anti-Jank Specs", level: 1 }))
+      .toBeVisible()
+    expect(window.location.hash).toBe("#dev/figma")
+
+    await screen.getByRole("link", { name: "← Step 1 · Concept & Prototype" }).click()
     await expect.element(screen.getByRole("heading", { name: "Concept & Prototype", level: 1 })).toBeVisible()
     expect(window.location.hash).toBe("#dev/concept")
 
@@ -29,11 +43,13 @@ describe("Developer pages", () => {
     expect(window.location.hash).toBe("#dev")
   })
 
-  it("returns to the contents from the Developer pages title on Step 1", async () => {
-    await updateLocationHash("dev/concept")
+  it("returns to the contents from the Developer pages title on a step page", async () => {
+    await updateLocationHash("dev/figma")
     const screen = await render(<Router routes={routes} />)
 
-    await expect.element(screen.getByRole("heading", { name: "Concept & Prototype", level: 1 })).toBeVisible()
+    await expect
+      .element(screen.getByRole("heading", { name: "Figma & Anti-Jank Specs", level: 1 }))
+      .toBeVisible()
 
     await screen.getByRole("link", { name: "Developer pages" }).click()
     await expect.element(screen.getByRole("heading", { name: "How I built MathViz" })).toBeVisible()
@@ -62,19 +78,47 @@ describe("Developer pages", () => {
     expect(window.location.hash).toBe("#dev/concept")
   })
 
-  it.runIf(isBrowser())("opens Step 1 at its top after scrolling the contents page", async () => {
-    const { page } = await import("vitest/browser")
-    await page.viewport(1440, 600)
+  it("links Step 2 to the Function Viewer page in Figma at top and bottom, and shows anti-jank rules", async () => {
+    await updateLocationHash("dev/figma")
+    const screen = await render(<Router routes={routes} />)
+
+    await expect
+      .element(screen.getByRole("heading", { name: "Instructions to avoid janky behavior", level: 2 }))
+      .toBeVisible()
+    await expect.element(screen.getByText("Fixed readout height")).toBeVisible()
+    await expect.element(screen.getByText("80 ms motion window for flicks")).toBeVisible()
+
+    for (const name of ["Open the design in Figma", "Open the final spec in Figma"]) {
+      const link = screen.getByRole("link", { name })
+      await expect.element(link).toHaveAttribute("href", figmaPage)
+      await expect.element(link).toHaveAttribute("target", "_blank")
+    }
+  })
+
+  it("links straight to Figma from the contents page", async () => {
     await updateLocationHash("dev")
     const screen = await render(<Router routes={routes} />)
 
-    const card = screen.getByRole("link", { name: /^Concept art, tokens, and first prototype/ })
+    const link = screen.getByRole("link", { name: "Open the design in Figma" })
+    await expect.element(link).toHaveAttribute("href", figmaPage)
+    await expect.element(link).toHaveAttribute("target", "_blank")
+  })
+
+  it.runIf(isBrowser())("opens Step 2 at its top from a card low on the contents page", async () => {
+    const { page } = await import("vitest/browser")
+    await page.viewport(1440, 700)
+    await updateLocationHash("dev")
+    const screen = await render(<Router routes={routes} />)
+
+    const card = screen.getByRole("link", { name: /^Figma designs and anti-jank rules/ })
     await expect.element(card).toBeVisible()
     card.element().scrollIntoView()
     expect(window.scrollY).toBeGreaterThan(0)
 
     await card.click()
-    await expect.element(screen.getByRole("heading", { name: "Concept & Prototype", level: 1 })).toBeVisible()
+    await expect
+      .element(screen.getByRole("heading", { name: "Figma & Anti-Jank Specs", level: 1 }))
+      .toBeVisible()
     expect(window.scrollY).toBe(0)
   })
 
