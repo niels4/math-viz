@@ -1,6 +1,6 @@
 ---
 name: browser-checks
-description: Run cross-browser Playwright visual, camera, animation, accessibility (ariaSnapshot), and theme checks across Chromium, WebKit, and Firefox for math-viz-gemini.
+description: Run cross-browser Playwright visual, camera, animation, accessibility (ariaSnapshot), and theme checks across Chromium, WebKit, and Firefox for math-viz.
 ---
 
 # Cross-Browser Playwright and Visual Checks

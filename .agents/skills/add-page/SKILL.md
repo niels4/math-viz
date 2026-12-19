@@ -5,7 +5,7 @@ description: Add, rename, or remove hash-routed pages under src/pages/ and build
 
 # Adding or Modifying a Page and View
 
-Follow this workflow when adding, renaming, or removing a route in `math-viz-gemini`.
+Follow this workflow when adding, renaming, or removing a route in `math-viz`.
 
 ## 1. Create or update the page file
 

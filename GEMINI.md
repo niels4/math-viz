@@ -1,4 +1,4 @@
-# MathViz (`math-viz-gemini`)
+# MathViz (`math-viz`)
 
 Interactive mathematics visualization web app built with React 19, TypeScript 7, Vite 8, Jotai, CSS Modules, and Canvas 2D (`display-p3`).
 
