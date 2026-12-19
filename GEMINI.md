@@ -1,83 +1,52 @@
 # MathViz (`math-viz-gemini`)
 
-MathViz is an interactive mathematics visualization web application built with React 19, TypeScript 7, Vite 8, Jotai, CSS Modules, and Canvas 2D (`display-p3`).
+Interactive mathematics visualization web app built with React 19, TypeScript 7, Vite 8, Jotai, CSS Modules, and Canvas 2D (`display-p3`).
 
 ## Directory layout
 
-- `index.html`: document shell with `viewport-fit=cover` and `apple-mobile-web-app-status-bar-style` set to `black-translucent`.
-- `src/pages/`: hash-routed page entrypoints (`_root.page.tsx`, `_not_found.page.tsx`, `function-viewer.page.tsx`).
-- `generated/routes.ts`: auto-generated route table imported by `src/main.tsx`.
-- `scripts/`: build-time scripts (`generateRoutes.ts`, `generate-routes.script.ts`, `generateRoutes.test.ts`).
-- `src/components/router/`: hash router (`Router.tsx`), low-level URL/history hooks (`router-hooks.ts`, `router-util.ts`), and debounced URL state atoms (`queryParamAtom.ts`).
-- `src/components/hooks/`: shared hooks (`useDevicePixelRatio.ts`, `useFitWidth.ts`, `useHotReload.ts`, `useResizeObserver.ts`).
-- `src/components/icons/`: inline SVG icon components (`icons.tsx`, `ResetIcon.tsx`).
-- `src/components/ui/`: shared UI primitives (`Tip.tsx`, `Tip.module.css`).
-- `src/components/views/`: feature views (`CartesianPlane/`, `FunctionViewer/`, `TopBar/`, `WelcomePage/`).
+- `src/pages/`: hash-routed page entrypoints (`_root`, `_not_found`, `function-viewer`, `dev`, `dev/{concept,figma,web-app,mobile}`).
+- `generated/routes.ts`: auto-generated route manifest imported by `src/main.tsx`.
+- `scripts/`: route generator (`generateRoutes.ts`, `generate-routes.script.ts`, tests).
+- `src/components/router/`: hash router (`Router.tsx`), low-level URL/history hooks (`router-hooks.ts`), and debounced URL atoms (`queryParamAtom.ts`).
+- `src/components/views/`: feature views (`CartesianPlane/`, `DevPages/`, `FunctionViewer/`, `TopBar/`, `WelcomePage/`).
+- `src/components/{hooks,icons,ui}/`: shared hooks, inline SVG icons, and UI primitives (`Tip`).
 - `src/state/`: app-wide Jotai state (`useAppTheme.ts`).
-- `src/style/`: global reset and `@font-face` declarations (`global.css`), spacing/typography/z-index variables (`style_vars.module.css`), self-hosted `.woff2` fonts (`fonts/`), and six theme token stylesheets (`themes/mathviz_*.module.css`).
-- `src/util/`: pure formatting and DOM helpers (`format.ts`, `async.ts`, `viewTransition.ts`, `pointer/selectNothing.ts`).
-- `src/test/`: Vitest harness (`includes.tsx` aliased as `#test`, `jsdom-setup.ts`, `browser-setup.ts`).
+- `src/style/`: global reset, `@font-face` rules, self-hosted `.woff2` fonts, `style_vars.module.css`, and six theme stylesheets (`themes/mathviz_*.module.css`).
+- `public/dev/progression/`: static dev-page galleries, HTML font/color labs, Figma exports, and live app captures.
+- `src/test/`: Vitest harness (`#test` -> `includes.tsx`, jsdom and browser setups).
 
 ## Commands
 
-| Command                                                                                              | Purpose                                                                                                                                              |
-| ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`                                                                                        | Start Vite dev server                                                                                                                                |
-| `npm test`                                                                                           | Run `oxlint`, `tsc -b --noEmit`, and `vitest` (`jsdom` project with coverage); must pass before work is done                                         |
-| `npm run test:run:browser`                                                                           | Run Vitest in headless Chromium (`browser` project); required for layout and `popover` tests (`it.runIf(isBrowser())`), router, and harness behavior |
-| `npx vitest run <file> -t "<name>"`                                                                  | Run a single test across both `jsdom` and `browser` projects                                                                                         |
-| `npm run generate`                                                                                   | Regenerate `generated/routes.ts` after adding, removing, or renaming `src/pages/*.page.tsx`                                                          |
-| `npm run format`                                                                                     | Format code and Markdown tables with `oxfmt --write`; run before `npm test`                                                                          |
-| `DISABLE_WTR=1 npm run build`                                                                        | Typecheck (`tsc -b`) and build production assets into `docs/` without the dev WebSocket text relay plugin                                            |
-| `TCM_FORCE_BUILD=true DISABLE_WTR=1 npx vite build --outDir .local/tcm-tmp && rm -rf .local/tcm-tmp` | Regenerate all `*.module.css.d.ts` files without touching `docs/`                                                                                    |
+| Command                                                                                              | Purpose                                                                                             |
+| ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `npm run dev`                                                                                        | Start Vite dev server                                                                               |
+| `npm test`                                                                                           | Run `oxlint`, `tsc -b --noEmit`, and `vitest` (`jsdom` with coverage); required before work is done |
+| `npm run test:run:browser`                                                                           | Run Vitest in headless Chromium (`browser` project) for layout, `popover`, and router tests         |
+| `npx vitest run <file> -t "<name>"`                                                                  | Run a single test across `jsdom` and `browser` projects                                             |
+| `npm run generate`                                                                                   | Regenerate `generated/routes.ts` after adding, removing, or renaming `src/pages/*.page.tsx`         |
+| `npm run format`                                                                                     | Format code and Markdown tables with `oxfmt --write`; run before `npm test`                         |
+| `DISABLE_WTR=1 npm run build`                                                                        | Typecheck and build production assets into `docs/` without WTR                                      |
+| `TCM_FORCE_BUILD=true DISABLE_WTR=1 npx vite build --outDir .local/tcm-tmp && rm -rf .local/tcm-tmp` | Regenerate all `*.module.css.d.ts` files without touching `docs/`                                   |
 
 ## Architecture and coding rules
 
-- **Strict TypeScript 7, lint, and formatting**:
-  - `tsconfig.app.json` enables `strict`, `noUncheckedIndexedAccess` (`arr[i]` is `T | undefined`), `exactOptionalPropertyTypes` (type optional props that may receive `undefined` as `prop?: T | undefined`), `noPropertyAccessFromIndexSignature` (use `process.env["FOO"]`), `verbatimModuleSyntax` (`import type`), `erasableSyntaxOnly` (no `enum` or parameter properties), `noUnusedLocals`, and `noUnusedParameters`.
-  - `.oxlintrc.json` enforces `typeAware`, `reportUnusedDisableDirectives: "error"`, `curly: "error"`, `react/rules-of-hooks: "error"`, `react/only-export-components: "error"`, and `typescript/no-deprecated: "error"`. Keep non-component helper functions and constants in `.ts` modules so `.tsx` files only export React components and erased types.
-  - `.oxfmtrc.json` configures `semi: false`, `printWidth: 110`, and sorted imports. Run `npm run format` after editing code or Markdown.
-- **Import boundaries**:
-  - Relative imports (`./`, `../`) stay strictly inside the current view folder (`src/components/views/<View>/`).
-  - Any import crossing outside that view folder uses package subpath imports (`#src/*`, `#generated/*`, or `#test`).
-- **Router and URL state**:
-  - Route files under `src/pages/` follow `^[a-z0-9](-?[a-z0-9])*\.page\.tsx$` (aside from `_root.page.tsx` and `_not_found.page.tsx`). Run `npm run generate` whenever pages change.
-  - URL-persisted state uses `queryParamAtom` (`src/components/router/queryParamAtom.ts`), which owns debounce, flush, and value equality. Define `queryParamAtom` bindings in `src/pages/*.page.tsx` and pass them down to view components as a typed `ParamDef` object; views and subcomponents consume them via `useParam` (or `localParam` fallbacks) and never define global query parameters directly. Keep `router-hooks.ts` low-level (`history.replaceState` for param writes; listeners fire only when raw URL text for that key changes).
-- **Shared view state**:
-  - Non-URL shared view state lives in Jotai atoms in `<View>/state/state.ts`; page-passed parameters flow down via props or view-local context.
-  - Each constant or token lives in one place; never duplicate values across files or CSS rules.
-- **Canvas plane**:
-  - Every interactive plane object is a `PlotHandle` or `PlotMarker` with `handlers`. `useMouseHandles` owns hover, drag, pointer capture, and cursor state for all of them.
-  - Animations run via `requestAnimationFrame` loops that update React state each frame; `useUpdateCanvas` redraws in its effect. Never draw to the canvas from refs outside `useUpdateCanvas`, and do not add animation libraries.
-  - Label and marker placement is a pure function of its inputs at fixed positions; draw order in `drawCartesianPlane.ts` settles overlaps instead of dodging dynamically.
-  - Numeric readouts and plane coordinate boxes format values to two decimals with `formatNumber` (using Unicode minus `−` U+2212 and `"0.00"` for `-0`) so the decimal point stays fixed across modes.
-- **Themes and CSS Modules**:
-  - Theme modules (`src/style/themes/mathviz_*.module.css`) define app-wide tokens only. View-specific colours bind to fixed theme tokens in their own CSS module (for example `--ink: var(--param-a)` or `var(--ordinal-05)`), never conditionally on `data-theme`.
-  - Never hand-edit `*.module.css.d.ts` files. After editing or creating a `*.module.css` file, regenerate `.d.ts` files and commit them beside their stylesheet.
-  - Responsive layouts in `FunctionViewer.tsx` attach unscoped `mobile` and `portrait` classes to the root container (`cn(style.page, { mobile, portrait })`), targeted from child CSS modules via `:global(.mobile)` and `:global(.portrait)`.
-- **Effect dependencies**:
-  - Never suppress lint on an effect's dependency array and never include unread dependencies. To rerun an effect on an external trigger or hot reload, read a hook value inside the effect, as `useUpdateCanvas` reads `useHotReload`'s `draw`.
+- **Component-only `.tsx` exports**: keep non-component helpers, constants, and atoms in `.ts` modules so `.tsx` files export only React components and erased types.
+- **Import boundaries**: relative imports (`./`, `../`) stay inside the current view folder (`src/components/views/<View>/`). Cross-folder imports use `#src/*`, `#generated/*`, or `#test`.
+- **Router and URL state**: define `queryParamAtom` bindings in `src/pages/*.page.tsx` and pass them down to views as typed `ParamDef` props; views consume them via `useParam` (or `localParam`) and never define global query parameters directly. Keep `router-hooks.ts` low-level (`history.replaceState` for param writes; listeners fire only when raw URL text changes).
+- **Shared view state**: non-URL shared view state lives in Jotai atoms in `<View>/state/state.ts`. Keep each constant or token in one place.
+- **Canvas plane**: every interactive plane object is a `PlotHandle` or `PlotMarker` owned by `useMouseHandles`. Animations run in `requestAnimationFrame` loops that update React state each frame; `useUpdateCanvas` redraws in its effect. Never draw to the canvas from refs outside `useUpdateCanvas`, and do not add animation libraries. Label and marker placement is a pure function of coordinates; draw order in `drawCartesianPlane.ts` settles overlaps. Format readouts to two decimals with `formatNumber` (Unicode minus `−`, `"0.00"` for `-0`).
+- **Themes and CSS Modules**: theme stylesheets define app-wide tokens only; view-specific colors bind to fixed tokens in their own CSS Module, never conditionally on `data-theme`. Never hand-edit `*.module.css.d.ts`; regenerate and commit them beside their stylesheet. `FunctionViewer.tsx` attaches unscoped `mobile` and `portrait` classes targeted via `:global(.mobile)` and `:global(.portrait)`.
+- **Effect dependencies**: never suppress lint on an effect dependency array or add unread dependencies; trigger reruns by reading a hook value inside the effect (as `useUpdateCanvas` reads `useHotReload`).
 
-## Comments, testing, and cross-browser notes
+## Comments, testing, and browser rules
 
-- **No unsolicited comments**: do not write comments in code, tests, CSS, SVGs, or scripts. Only justified lint/type directives (such as `// @ts-expect-error`) and generated `*.module.css.d.ts` headers are allowed.
-- **Testing conventions**:
-  - Name tests after user-visible behavior and test data after its domain meaning (such as `scale=1`).
-  - Structure tests as scenario steps, asserting intermediate states. Regression tests for fixes must fail without the fix.
-  - Simulate realistic pointer motion (including 1 px twitches after a rest and flicks released while moving).
-  - Run debounce timers and animation frames in separate `act` calls.
-  - Poll for query-param-driven UI (`expect.poll`, `expect.element`) because URL sync occurs in an effect. Render once per test.
-  - Gate tests that require real browser layout or `popover` rendering with `it.runIf(isBrowser())`.
-- **Touch and iOS Safari**:
-  - Elements handling touch gestures require `-webkit-user-select: none`, `-webkit-touch-callout: none`, `-webkit-tap-highlight-color: transparent`, and `touch-action: none` alongside `user-select: none` so long presses on iOS Safari do not trigger text selection or image copy callouts.
-  - Preserve `viewport-fit=cover` and `apple-mobile-web-app-status-bar-style` (`black-translucent`) in `index.html`.
-- **Display-P3 screenshots**:
-  - The plane canvas draws in `display-p3`. Chromium Playwright screenshots render canvas P3 channels as sRGB (producing muted colours), whereas WebKit, Firefox, and Chromium `getImageData(..., { colorSpace: "srgb" })` report accurate colours.
-- **Project skills**:
-  - See `.agents/skills/add-page/SKILL.md`, `.agents/skills/canvas-plane/SKILL.md`, and `.agents/skills/browser-checks/SKILL.md` for step-by-step workflows.
+- **No unsolicited comments**: keep code, tests, CSS, SVGs, and scripts free of comments (only justified lint/type directives and generated `.d.ts` headers).
+- **Testing**: name tests after user-visible behavior and data after domain meaning; assert intermediate scenario steps; make regression tests fail without the fix; simulate realistic pointer motion (1 px twitches after rest, flicks released mid-motion); run debounce timers and animation frames in separate `act` calls; render once per test and poll URL-synced UI (`expect.poll`, `expect.element`); gate real layout and `popover` tests with `it.runIf(isBrowser())`.
+- **Touch and iOS Safari**: elements handling touch gestures need `-webkit-user-select: none`, `-webkit-touch-callout: none`, `-webkit-tap-highlight-color: transparent`, `touch-action: none`, and `user-select: none`. Preserve `viewport-fit=cover` and `apple-mobile-web-app-status-bar-style` (`black-translucent`) in `index.html`.
+- **Project skills**: see `.agents/skills/add-page/SKILL.md`, `.agents/skills/canvas-plane/SKILL.md`, and `.agents/skills/browser-checks/SKILL.md` (including `display-p3` screenshot rules).
 
 ## Git hygiene
 
 - Keep `.local/`, `docs/`, and `coverage/` untracked.
 - End every commit message with `Co-Authored-By: Gemini <noreply@google.com>`.
-- There is no configured remote; commit cleanly on working branches and merge into `main` only on explicit approval.
+- Commit cleanly on working branches; merge into `main` only on explicit approval.

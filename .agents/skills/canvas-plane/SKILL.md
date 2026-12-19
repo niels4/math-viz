@@ -10,7 +10,7 @@ Use this guide when modifying `src/components/views/CartesianPlane/` or `src/com
 ## 1. Architecture and ownership
 
 - `CartesianPlane` (`src/components/views/CartesianPlane/CartesianPlane.tsx`) owns:
-  - Canvas sizing via `useResizeObserver` and `planeSizeAtom`.
+  - Canvas sizing via `useResizeObserver` and visible-range math via `computeVisibleRange` (`state.ts`).
   - Camera URL state (`centerParam`, `scaleParam`) and single-loop physics in `hooks/useCamera.ts` (pan, 80 ms flick glide window, cursor-anchored wheel zoom with `0.001` relative snap epsilon, and two-finger pinch).
   - Centralized pointer arbitration in `hooks/useMouseHandles.ts` across all `[...handles, ...markers]`.
   - Pure grid geometry (`draw/grid.ts`), canvas drawing (`draw/drawCartesianPlane.ts`, `draw/drawScaleLegend.ts`), and font-gated redraws (`hooks/useUpdateCanvas.ts`).

@@ -43,12 +43,7 @@ Place the view implementation under `src/components/views/<ViewName>/`:
 - Optional `state/state.ts` for non-URL Jotai atoms (define `queryParamAtom` bindings in `src/pages/<slug>.page.tsx` and pass them down to the view as props)
 - `<ViewName>.test.tsx`
 
-Observe these module rules:
-
-- **Import boundaries**: use relative imports (`./`, `../`) only within `src/components/views/<ViewName>/`. Import everything outside that folder via `#src/*`, `#generated/*`, or `#test`.
-- **Component-only `.tsx` exports**: `oxlint` enables `react/only-export-components`. Put helper functions, constants, and atoms in `.ts` files so `.tsx` modules export only React components and erased TypeScript types.
-- **Fixed theme tokens**: reference tokens from `src/style/style_vars.module.css` and `src/style/themes/mathviz_*.module.css` directly in your CSS Module. Never branch styles on `data-theme`.
-- **No unsolicited comments**: keep code, tests, and CSS free of comments.
+Follow the import-boundary, component-only `.tsx` export, fixed theme token, and no-comment rules in `GEMINI.md`.
 
 ## 4. Regenerate typed CSS Module `.d.ts` files
 

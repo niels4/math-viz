@@ -9,7 +9,7 @@ Use this guide when verifying layout, canvas drawing, animations, themes, or acc
 
 ## 1. Local server and script setup
 
-- Start a dedicated preview or dev server on port `5200+` with `DISABLE_WTR=1` (never use ports `5173`, `5174`, or `5181`-`5199`):
+- Target the session's running disk-only Vite server (`http://localhost:$MATHVIZ_DISK_PORT`) so live editor buffers never interfere. Only if no disk server is running, start a preview server on port `5210` with `DISABLE_WTR=1` (never use ports `5173` or `5174`):
 
 ```zsh
 DISABLE_WTR=1 npm run build
