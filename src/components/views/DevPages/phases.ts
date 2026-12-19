@@ -55,4 +55,17 @@ export const webApp: Phase = {
   },
 }
 
-export const phases: readonly Phase[] = [concept, figma, webApp]
+export const mobile: Phase = {
+  route: "dev/mobile",
+  name: "Mobile & Touch",
+  colour: "var(--ordinal-05)",
+  story:
+    "Phone portrait and landscape got their own layouts instead of a cramped desktop sidebar, replacing transform rows with axis-aligned swipe tags directly on the plane, two-finger pinch zoom, and iOS Safari touch guards.",
+  card: {
+    title: "Phone layouts and touch ergonomics",
+    text: "Dedicated portrait and landscape layouts, on-plane swipe tapes, pinch zoom, and iOS Safari guards.",
+    image: progression("04-mobile/phone-landscape-dark.jpg"),
+  },
+}
+
+export const phases: readonly Phase[] = [concept, figma, webApp, mobile]

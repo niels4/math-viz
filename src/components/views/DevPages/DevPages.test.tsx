@@ -14,7 +14,7 @@ afterEach(async () => {
 })
 
 describe("Developer pages", () => {
-  it("opens Step 1 from the contents page, steps through Step 3, and returns to all steps", async () => {
+  it("opens Step 1 from the contents page, steps through all 4 steps, and returns to all steps", async () => {
     await updateLocationHash("dev")
     const screen = await render(<Router routes={routes} />)
 
@@ -24,6 +24,7 @@ describe("Developer pages", () => {
       .element(screen.getByRole("heading", { name: "Figma & Anti-Jank Specs", level: 2 }))
       .toBeVisible()
     await expect.element(screen.getByRole("heading", { name: "Gemini Web App", level: 2 })).toBeVisible()
+    await expect.element(screen.getByRole("heading", { name: "Mobile & Touch", level: 2 })).toBeVisible()
 
     await screen.getByRole("link", { name: /^Concept art, tokens, and first prototype/ }).click()
     await expect.element(screen.getByRole("heading", { name: "Concept & Prototype", level: 1 })).toBeVisible()
@@ -39,11 +40,13 @@ describe("Developer pages", () => {
     await expect.element(screen.getByRole("heading", { name: "Gemini Web App", level: 1 })).toBeVisible()
     expect(window.location.hash).toBe("#dev/web-app")
 
-    await screen.getByRole("link", { name: "← Step 2 · Figma & Anti-Jank Specs" }).click()
-    await expect
-      .element(screen.getByRole("heading", { name: "Figma & Anti-Jank Specs", level: 1 }))
-      .toBeVisible()
-    expect(window.location.hash).toBe("#dev/figma")
+    await screen.getByRole("link", { name: "Step 4 · Mobile & Touch →" }).click()
+    await expect.element(screen.getByRole("heading", { name: "Mobile & Touch", level: 1 })).toBeVisible()
+    expect(window.location.hash).toBe("#dev/mobile")
+
+    await screen.getByRole("link", { name: "← Step 3 · Gemini Web App" }).click()
+    await expect.element(screen.getByRole("heading", { name: "Gemini Web App", level: 1 })).toBeVisible()
+    expect(window.location.hash).toBe("#dev/web-app")
 
     await screen.getByRole("link", { name: "All steps" }).click()
     await expect.element(screen.getByRole("heading", { name: "How I built MathViz" })).toBeVisible()
@@ -51,10 +54,10 @@ describe("Developer pages", () => {
   })
 
   it("returns to the contents from the Developer pages title on a step page", async () => {
-    await updateLocationHash("dev/web-app")
+    await updateLocationHash("dev/mobile")
     const screen = await render(<Router routes={routes} />)
 
-    await expect.element(screen.getByRole("heading", { name: "Gemini Web App", level: 1 })).toBeVisible()
+    await expect.element(screen.getByRole("heading", { name: "Mobile & Touch", level: 1 })).toBeVisible()
 
     await screen.getByRole("link", { name: "Developer pages" }).click()
     await expect.element(screen.getByRole("heading", { name: "How I built MathViz" })).toBeVisible()
@@ -117,6 +120,21 @@ describe("Developer pages", () => {
       .toHaveAttribute("href", "#function-viewer")
   })
 
+  it("shows portrait, landscape, and touch guard details in Step 4", async () => {
+    await updateLocationHash("dev/mobile")
+    const screen = await render(<Router routes={routes} />)
+
+    await expect
+      .element(screen.getByRole("heading", { name: "Phone portrait & swipeable tags", level: 2 }))
+      .toBeVisible()
+    await expect.element(screen.getByRole("heading", { name: "Phone landscape", level: 2 })).toBeVisible()
+    await expect
+      .element(screen.getByRole("heading", { name: "Touch interactions & iOS Safari guards", level: 2 }))
+      .toBeVisible()
+    await expect.element(screen.getByText("Axis-aligned swipe tags")).toBeVisible()
+    await expect.element(screen.getByText("Long-press & callout suppression")).toBeVisible()
+  })
+
   it("links straight to Figma from the contents page", async () => {
     await updateLocationHash("dev")
     const screen = await render(<Router routes={routes} />)
@@ -126,19 +144,19 @@ describe("Developer pages", () => {
     await expect.element(link).toHaveAttribute("target", "_blank")
   })
 
-  it.runIf(isBrowser())("opens Step 3 at its top from a card low on the contents page", async () => {
+  it.runIf(isBrowser())("opens Step 4 at its top from a card low on the contents page", async () => {
     const { page } = await import("vitest/browser")
     await page.viewport(1440, 700)
     await updateLocationHash("dev")
     const screen = await render(<Router routes={routes} />)
 
-    const card = screen.getByRole("link", { name: /^Building the web app with Gemini/ })
+    const card = screen.getByRole("link", { name: /^Phone layouts and touch ergonomics/ })
     await expect.element(card).toBeVisible()
     card.element().scrollIntoView()
     expect(window.scrollY).toBeGreaterThan(0)
 
     await card.click()
-    await expect.element(screen.getByRole("heading", { name: "Gemini Web App", level: 1 })).toBeVisible()
+    await expect.element(screen.getByRole("heading", { name: "Mobile & Touch", level: 1 })).toBeVisible()
     expect(window.scrollY).toBe(0)
   })
 
