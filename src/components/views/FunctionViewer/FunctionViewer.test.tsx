@@ -344,6 +344,21 @@ describe("FunctionViewer", () => {
     await runFrame(2200 + 900)
     expect(pendingCount()).toBe(0)
 
+    const aBox = aInput.parentElement as HTMLDivElement
+    await act(() => {
+      aBox.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }))
+    })
+    await expect.poll(() => aInput.value).toBe("1.00")
+    await expect.poll(() => window.location.hash).not.toContain("a=")
+    expect(pendingCount()).toBe(1)
+
+    await runFrame(3200)
+    await runFrame(3200 + 200 - firstFrameMs)
+    expect(pendingCount()).toBe(1)
+
+    await runFrame(3200 + 1000)
+    expect(pendingCount()).toBe(0)
+
     await screen.unmount()
   })
 

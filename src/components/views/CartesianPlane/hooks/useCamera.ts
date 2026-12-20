@@ -1,6 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react"
+
+import { SPRING_DURATION_MS, springAt } from "#src/util/spring"
 
 import { maxScale, minScale, unscaledUnitSize } from "../constants"
+import { canAnimate } from "./usePlotCurves"
 
 const scaleSpeed = 0.001
 const zoomRate = 0.012
@@ -15,6 +18,13 @@ const firstFrameDt = 1000 / 60
 type Point = [number, number]
 type CameraState = { center: Point; scale: number }
 type Sample = { time: number; at: Point }
+type ResetAnimation = {
+  fromCenter: Point
+  toCenter: Point
+  fromScale: number
+  toScale: number
+  elapsed: number
+}
 
 const clampScale = (s: number): number => Math.min(maxScale, Math.max(minScale, s))
 
@@ -66,9 +76,10 @@ export const useCamera = (
   setScale: (scale: number) => void,
   onSettle: () => void,
   disabled = false,
-): boolean => {
+): { panning: boolean; animateTo: (center: Point, scale: number) => void } => {
   const [panning, setPanning] = useState(false)
   const latestRef = useRef({ center, scale, setCenter, setScale, onSettle })
+  const animateToRef = useRef<((center: Point, scale: number) => void) | null>(null)
 
   useLayoutEffect(() => {
     latestRef.current = { center, scale, setCenter, setScale, onSettle }
@@ -86,13 +97,14 @@ export const useCamera = (
     let targetScale = cur.scale
     let anchor: Point = [0, 0]
     let glide: Point | null = null
+    let resetAnim: ResetAnimation | null = null
     const pointers = new Map<number, Point>()
     let samples: Sample[] = []
     let frame = 0
     let lastFrameTime: number | null = null
 
     const zooming = (): boolean => targetScale !== cur.scale
-    const idle = (): boolean => pointers.size === 0 && glide === null && !zooming()
+    const idle = (): boolean => pointers.size === 0 && glide === null && !zooming() && resetAnim === null
 
     const panBy = (dx: number, dy: number): void => {
       cur = {
@@ -153,28 +165,54 @@ export const useCamera = (
         lastFrameTime === null ? firstFrameDt : Math.min(Math.max(0, now - lastFrameTime), maxFrameDt)
       lastFrameTime = now
 
-      if (zooming()) {
-        const prevScale = cur.scale
-        let nextScale = prevScale + (targetScale - prevScale) * (1 - Math.exp(-zoomRate * dt))
-        if (Math.abs(targetScale - nextScale) < scaleEpsilon * targetScale) {
-          nextScale = targetScale
-        }
-        const d = (prevScale - nextScale) / unscaledUnitSize
-        cur = {
-          center: [cur.center[0] + anchor[0] * d, cur.center[1] - anchor[1] * d],
-          scale: nextScale,
-        }
-      }
-
-      if (glide !== null) {
-        const decay = Math.exp(-friction * dt)
-        const vx = glide[0] * decay
-        const vy = glide[1] * decay
-        if (Math.hypot(vx, vy) < stopSpeed) {
-          glide = null
+      if (resetAnim !== null) {
+        const elapsed = resetAnim.elapsed + dt
+        if (elapsed >= SPRING_DURATION_MS) {
+          cur = {
+            center: [resetAnim.toCenter[0], resetAnim.toCenter[1]],
+            scale: resetAnim.toScale,
+          }
+          targetScale = resetAnim.toScale
+          resetAnim = null
         } else {
-          glide = [vx, vy]
-          panBy(vx * dt, vy * dt)
+          resetAnim = { ...resetAnim, elapsed }
+          const p = springAt(elapsed)
+          const { fromCenter, toCenter, fromScale, toScale } = resetAnim
+          const nextScale = fromScale === toScale ? toScale : fromScale * (toScale / fromScale) ** p
+          const w = fromScale === toScale ? p : (nextScale - fromScale) / (toScale - fromScale)
+          cur = {
+            center: [
+              fromCenter[0] + (toCenter[0] - fromCenter[0]) * w,
+              fromCenter[1] + (toCenter[1] - fromCenter[1]) * w,
+            ],
+            scale: nextScale,
+          }
+          targetScale = nextScale
+        }
+      } else {
+        if (zooming()) {
+          const prevScale = cur.scale
+          let nextScale = prevScale + (targetScale - prevScale) * (1 - Math.exp(-zoomRate * dt))
+          if (Math.abs(targetScale - nextScale) < scaleEpsilon * targetScale) {
+            nextScale = targetScale
+          }
+          const d = (prevScale - nextScale) / unscaledUnitSize
+          cur = {
+            center: [cur.center[0] + anchor[0] * d, cur.center[1] - anchor[1] * d],
+            scale: nextScale,
+          }
+        }
+
+        if (glide !== null) {
+          const decay = Math.exp(-friction * dt)
+          const vx = glide[0] * decay
+          const vy = glide[1] * decay
+          if (Math.hypot(vx, vy) < stopSpeed) {
+            glide = null
+          } else {
+            glide = [vx, vy]
+            panBy(vx * dt, vy * dt)
+          }
         }
       }
 
@@ -183,7 +221,7 @@ export const useCamera = (
       if (idle()) {
         lastFrameTime = null
         latestRef.current.onSettle()
-      } else if (glide !== null || zooming()) {
+      } else if (glide !== null || zooming() || resetAnim !== null) {
         frame = requestAnimationFrame(step)
       } else {
         lastFrameTime = null
@@ -198,6 +236,10 @@ export const useCamera = (
 
     const onWheel = (e: WheelEvent): void => {
       adoptIfIdle()
+      if (resetAnim !== null) {
+        resetAnim = null
+        targetScale = cur.scale
+      }
       anchor = offsetFromCenter(canvas, e.clientX, e.clientY)
       targetScale = clampScale(targetScale * Math.exp(e.deltaY * scaleSpeed))
       if (zooming()) {
@@ -214,6 +256,10 @@ export const useCamera = (
       }
       adoptIfIdle()
       glide = null
+      if (resetAnim !== null) {
+        resetAnim = null
+        targetScale = cur.scale
+      }
       capturePointer(canvas, e.pointerId)
       const pos: Point = [e.clientX, e.clientY]
       pointers.set(e.pointerId, pos)
@@ -282,6 +328,40 @@ export const useCamera = (
       ensureLoop()
     }
 
+    animateToRef.current = (nextCenter: Point, nextScale: number) => {
+      const clampedScale = clampScale(nextScale)
+      adoptIfIdle()
+      if (
+        resetAnim !== null &&
+        resetAnim.toCenter[0] === nextCenter[0] &&
+        resetAnim.toCenter[1] === nextCenter[1] &&
+        resetAnim.toScale === clampedScale
+      ) {
+        return
+      }
+      glide = null
+      resetAnim = null
+      targetScale = cur.scale
+      if (cur.center[0] === nextCenter[0] && cur.center[1] === nextCenter[1] && cur.scale === clampedScale) {
+        return
+      }
+      if (!canAnimate()) {
+        cur = { center: [nextCenter[0], nextCenter[1]], scale: clampedScale }
+        targetScale = clampedScale
+        publish()
+        latestRef.current.onSettle()
+        return
+      }
+      resetAnim = {
+        fromCenter: [cur.center[0], cur.center[1]],
+        toCenter: [nextCenter[0], nextCenter[1]],
+        fromScale: cur.scale,
+        toScale: clampedScale,
+        elapsed: 0,
+      }
+      ensureLoop()
+    }
+
     canvas.addEventListener("wheel", onWheel)
     canvas.addEventListener("pointerdown", onPointerDown)
     canvas.addEventListener("pointermove", onPointerMove)
@@ -289,6 +369,7 @@ export const useCamera = (
     canvas.addEventListener("pointercancel", onPointerUp)
 
     return () => {
+      animateToRef.current = null
       if (frame !== 0) {
         cancelAnimationFrame(frame)
       }
@@ -301,5 +382,16 @@ export const useCamera = (
     }
   }, [canvasRef, disabled])
 
-  return panning
+  const animateTo = useCallback((nextCenter: Point, nextScale: number) => {
+    if (animateToRef.current !== null) {
+      animateToRef.current(nextCenter, nextScale)
+      return
+    }
+    const clampedScale = clampScale(nextScale)
+    latestRef.current.setCenter([nextCenter[0], nextCenter[1]])
+    latestRef.current.setScale(clampedScale)
+    latestRef.current.onSettle()
+  }, [])
+
+  return { panning, animateTo }
 }

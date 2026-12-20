@@ -6,7 +6,7 @@ import { act, isBrowser, render, selectionMayStart } from "#test"
 
 import { FunctionViewerParamsProvider } from "../state/FunctionViewerParamsProvider"
 import { createLocalFunctionViewerParams, type InitialFunctionViewerValues } from "../state/paramsContext"
-import { hoverAtom, litAtom } from "../state/state"
+import { hoverAtom, jumpsAtom, litAtom } from "../state/state"
 import { TransformTags } from "./TransformTags"
 
 import "#src/style/global.css"
@@ -44,6 +44,7 @@ afterEach(() => {
   store.set(hoverAtom, ["b"], false)
   store.set(hoverAtom, ["h"], false)
   store.set(hoverAtom, ["k"], false)
+  store.set(jumpsAtom, [])
 })
 
 describe("TransformTags", () => {
@@ -161,14 +162,18 @@ describe("TransformTags", () => {
     expect(getDefaultStore().get(litAtom)).toEqual([])
     expect(tagK.hasAttribute("data-lit")).toBe(false)
 
+    const store = getDefaultStore()
     await act(() => {
       tagK.dispatchEvent(pointerEvent("pointerdown", { clientX: 20, clientY: 200 }))
       tagK.dispatchEvent(pointerEvent("pointerup", { clientX: 20, clientY: 200 }))
       tagK.dispatchEvent(pointerEvent("pointerdown", { clientX: 24, clientY: 202 }))
       tagK.dispatchEvent(pointerEvent("pointerup", { clientX: 24, clientY: 202 }))
+      tagK.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }))
     })
     expect(tagK.getAttribute("aria-valuetext")).toBe("0.00")
+    expect(store.get(jumpsAtom)).toEqual([{ param: "k", from: -3, to: 0 }])
 
+    store.set(jumpsAtom, [])
     await act(() => {
       tagH.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }))
     })
@@ -178,6 +183,13 @@ describe("TransformTags", () => {
       tagH.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }))
     })
     expect(tagH.getAttribute("aria-valuetext")).toBe("0.00")
+    expect(store.get(jumpsAtom)).toEqual([{ param: "h", from: 1.1, to: 0 }])
+
+    store.set(jumpsAtom, [])
+    await act(() => {
+      tagH.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }))
+    })
+    expect(store.get(jumpsAtom)).toEqual([])
 
     await screen.unmount()
   })

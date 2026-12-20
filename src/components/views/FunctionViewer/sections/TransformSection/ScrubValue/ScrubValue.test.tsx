@@ -317,7 +317,16 @@ describe("ScrubValue", () => {
     })
     expect(document.activeElement).not.toBe(input)
     expect(input.value).toBe("2.00")
+    expect(store.get(jumpsAtom)).toEqual([{ param: "a", from: 3.5, to: 2 }])
 
+    store.set(jumpsAtom, [])
+    await act(() => {
+      box.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }))
+    })
+    expect(input.value).toBe("1.00")
+    expect(store.get(jumpsAtom)).toEqual([{ param: "a", from: 2, to: 1 }])
+
+    store.set(jumpsAtom, [])
     await act(() => {
       box.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }))
     })

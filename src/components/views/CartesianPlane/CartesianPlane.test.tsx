@@ -195,4 +195,77 @@ describe("CartesianPlane", () => {
       expect(Math.round(buttonRect.height)).toBe(36)
     },
   )
+
+  it("animates camera smoothly back to origin when clicking Reset view to origin", async () => {
+    let nextId = 1
+    let now = 0
+    const queue = new Map<number, FrameRequestCallback>()
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => {
+      const id = nextId++
+      queue.set(id, cb)
+      return id
+    })
+    vi.spyOn(window, "cancelAnimationFrame").mockImplementation((id) => {
+      queue.delete(id)
+    })
+
+    const step = async (dt = 1000 / 60) => {
+      if (queue.size === 0) {
+        return false
+      }
+      now += dt
+      const entries = [...queue.entries()]
+      queue.clear()
+      await act(async () => {
+        for (const [, cb] of entries) {
+          cb(now)
+        }
+      })
+      return true
+    }
+
+    const onCenterFlush = vi.fn()
+    const onScaleFlush = vi.fn()
+    const camera = {
+      center: localParam<[number, number]>(defaultCenter, {
+        initialValue: [3, -2],
+        onFlush: onCenterFlush,
+      }),
+      scale: localParam(defaultScale, { initialValue: 2, onFlush: onScaleFlush }),
+    }
+
+    const screen = await render(
+      <div style={{ width: "400px", height: "300px" }}>
+        <CartesianPlane camera={camera} curves={[]} handles={[]} lines={[]} markers={[]} />
+      </div>,
+    )
+
+    const button = toElement(
+      screen.getByRole("button", { name: "Reset view to origin" }),
+    ) as HTMLButtonElement
+    await act(async () => {
+      button.click()
+    })
+
+    for (let i = 0; i < 6; i++) {
+      await step()
+    }
+    const store = getDefaultStore()
+    const midCenter = store.get(camera.center.atom)
+    const midScale = store.get(camera.scale.atom)
+    expect(midCenter[0]).toBeGreaterThan(0)
+    expect(midCenter[0]).toBeLessThan(3)
+    expect(midScale).toBeGreaterThan(defaultScale)
+    expect(midScale).toBeLessThan(2)
+
+    let guard = 0
+    while (guard < 120 && (await step())) {
+      guard++
+    }
+    expect(store.get(camera.center.atom)).toEqual(defaultCenter)
+    expect(store.get(camera.scale.atom)).toBe(defaultScale)
+    expect(onCenterFlush).toHaveBeenCalledTimes(1)
+    expect(onScaleFlush).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole("button", { name: "Reset view to origin" }).query()).toBeNull()
+  })
 })

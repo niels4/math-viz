@@ -93,7 +93,15 @@ export const CartesianPlane = ({
     interactiveItems,
     onHoverPoint,
   )
-  const panning = useCamera(canvasRef, center, setCenter, scale, setScale, flushCamera, dragging)
+  const { panning, animateTo } = useCamera(
+    canvasRef,
+    center,
+    setCenter,
+    scale,
+    setScale,
+    flushCamera,
+    dragging,
+  )
 
   useEffect(() => {
     if (panning) {
@@ -112,9 +120,8 @@ export const CartesianPlane = ({
     !activeCamera.scale.equals(scale, activeCamera.scale.defaultValue)
 
   const resetView = useCallback(() => {
-    setCenter(activeCamera.center.defaultValue, { flush: true })
-    setScale(activeCamera.scale.defaultValue, { flush: true })
-  }, [setCenter, setScale, activeCamera])
+    animateTo(activeCamera.center.defaultValue, activeCamera.scale.defaultValue)
+  }, [animateTo, activeCamera])
 
   const cursor = dragging || panning ? "grab-active" : hovering ? "grab-hover" : "pan"
 

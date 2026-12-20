@@ -2,24 +2,14 @@ import { useAtom } from "jotai"
 import { useEffect, useState } from "react"
 
 import { canAnimate } from "#src/components/views/CartesianPlane/hooks/usePlotCurves"
+import { SPRING_DURATION_MS, springAt } from "#src/util/spring"
 
 import { jumpsAtom, type TransformParam } from "../state/state"
 import type { Transform } from "./transformCurves"
 
-const durationMs = 1000
-const springSettleMs = 702
 const firstFrameMs = 1000 / 60
-const stiffness = 170
-const damping = 26
-const decay = damping / 2
-const ringing = Math.sqrt(stiffness - decay ** 2)
 
 const PARAMS: readonly TransformParam[] = ["a", "b", "h", "k"]
-
-const springAt = (ms: number): number => {
-  const t = ((ms / durationMs) * springSettleMs) / 1000
-  return 1 - Math.exp(-decay * t) * (Math.cos(ringing * t) + (decay / ringing) * Math.sin(ringing * t))
-}
 
 type JumpEntry = { from: number; to: number }
 
@@ -113,7 +103,7 @@ export const useShownTransform = (target: Transform): Transform => {
         const elapsed = prev.spring.elapsed + dt
         return {
           ...prev,
-          spring: elapsed >= durationMs ? null : { ...prev.spring, elapsed },
+          spring: elapsed >= SPRING_DURATION_MS ? null : { ...prev.spring, elapsed },
         }
       })
       id = requestAnimationFrame(tick)

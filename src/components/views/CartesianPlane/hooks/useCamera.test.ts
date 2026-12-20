@@ -110,7 +110,7 @@ describe("useCamera", () => {
       const ref = useRef<HTMLCanvasElement | null>(canvas)
       const [center, setCenter] = useState<[number, number]>([0, 0])
       const [scale, setScale] = useState(0.5)
-      const panning = useCamera(ref, center, setCenter, scale, setScale, onSettle)
+      const { panning } = useCamera(ref, center, setCenter, scale, setScale, onSettle)
       return { center, scale, panning }
     })
 
@@ -505,5 +505,130 @@ describe("useCamera", () => {
     await raf.step()
     expect(result.current.center[0]).toBeCloseTo(4, 5)
     expect(result.current.center[1]).toBeCloseTo(-3, 5)
+  })
+
+  it("animates camera smoothly to a target center and scale over 1000 ms and settles", async () => {
+    const raf = installFakeRaf()
+    const canvas = makeCanvas(400, 300, 0)
+    const onSettle = vi.fn()
+
+    const { result } = await renderHook(() => {
+      const ref = useRef<HTMLCanvasElement | null>(canvas)
+      const [center, setCenter] = useState<[number, number]>([5, -4])
+      const [scale, setScale] = useState(4)
+      const { animateTo } = useCamera(ref, center, setCenter, scale, setScale, onSettle)
+      return { center, scale, animateTo }
+    })
+
+    await act(async () => {
+      result.current.animateTo([0, 0], 0.5)
+    })
+    expect(raf.pending()).toBe(1)
+
+    let prevX = result.current.center[0]
+    let prevScale = result.current.scale
+    let prevScreenOffset = prevX / prevScale
+    for (let i = 0; i < 15; i++) {
+      await raf.step()
+      expect(result.current.center[0]).toBeLessThan(prevX)
+      expect(result.current.scale).toBeLessThan(prevScale)
+      expect(result.current.center[0] / result.current.scale).toBeLessThan(prevScreenOffset)
+      prevX = result.current.center[0]
+      prevScale = result.current.scale
+      prevScreenOffset = prevX / prevScale
+    }
+    expect(result.current.center[0]).toBeGreaterThan(0)
+    expect(result.current.scale).toBeGreaterThan(0.5)
+    expect(onSettle).not.toHaveBeenCalled()
+
+    await act(async () => {
+      result.current.animateTo([0, 0], 0.5)
+    })
+    await raf.step()
+    expect(result.current.center[0]).toBeLessThan(prevX)
+
+    const remaining = await raf.flush()
+    expect(remaining).toBeGreaterThan(30)
+    expect(result.current.center).toEqual([0, 0])
+    expect(result.current.scale).toBe(0.5)
+    expect(onSettle).toHaveBeenCalledTimes(1)
+  })
+
+  it("stops a reset animation immediately when interrupted by pointer press or wheel zoom", async () => {
+    const raf = installFakeRaf()
+    const canvas = makeCanvas(400, 300, 0)
+
+    const { result } = await renderHook(() => {
+      const ref = useRef<HTMLCanvasElement | null>(canvas)
+      const [center, setCenter] = useState<[number, number]>([4, 0])
+      const [scale, setScale] = useState(1)
+      const { animateTo } = useCamera(ref, center, setCenter, scale, setScale, () => {})
+      return { center, scale, animateTo }
+    })
+
+    await act(async () => {
+      result.current.animateTo([0, 0], 0.5)
+    })
+    for (let i = 0; i < 6; i++) {
+      await raf.step()
+    }
+    const midX = result.current.center[0]
+    const midScale = result.current.scale
+    expect(midX).toBeGreaterThan(0.5)
+    expect(midX).toBeLessThan(3.5)
+
+    await act(async () => {
+      canvas.dispatchEvent(makePointerEvent("pointerdown", { clientX: 200, clientY: 150, timeStamp: 100 }))
+      canvas.dispatchEvent(makePointerEvent("pointerup", { clientX: 200, clientY: 150, timeStamp: 200 }))
+    })
+    await raf.flush()
+    expect(result.current.center[0]).toBeCloseTo(midX, 5)
+    expect(result.current.scale).toBeCloseTo(midScale, 5)
+
+    await act(async () => {
+      result.current.animateTo([0, 0], 0.5)
+    })
+    for (let i = 0; i < 6; i++) {
+      await raf.step()
+    }
+    const midWheelScale = result.current.scale
+    await act(async () => {
+      canvas.dispatchEvent(new WheelEvent("wheel", { deltaY: 100, clientX: 200, clientY: 150 }))
+    })
+    await raf.flush()
+    expect(result.current.scale).toBeCloseTo(midWheelScale * Math.exp(0.1), 5)
+  })
+
+  it("jumps immediately to target without animation frames under reduced motion", async () => {
+    vi.spyOn(window, "matchMedia").mockImplementation(
+      (query) =>
+        ({
+          matches: query === "(prefers-reduced-motion: reduce)",
+          media: query,
+          onchange: null,
+          addEventListener: () => {},
+          removeEventListener: () => {},
+          dispatchEvent: () => false,
+        }) as unknown as MediaQueryList,
+    )
+    const raf = installFakeRaf()
+    const canvas = makeCanvas(400, 300, 0)
+    const onSettle = vi.fn()
+
+    const { result } = await renderHook(() => {
+      const ref = useRef<HTMLCanvasElement | null>(canvas)
+      const [center, setCenter] = useState<[number, number]>([4, -2])
+      const [scale, setScale] = useState(2)
+      const { animateTo } = useCamera(ref, center, setCenter, scale, setScale, onSettle)
+      return { center, scale, animateTo }
+    })
+
+    await act(async () => {
+      result.current.animateTo([0, 0], 0.5)
+    })
+    expect(raf.pending()).toBe(0)
+    expect(result.current.center).toEqual([0, 0])
+    expect(result.current.scale).toBe(0.5)
+    expect(onSettle).toHaveBeenCalledTimes(1)
   })
 })

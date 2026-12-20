@@ -186,4 +186,42 @@ describe("useCamera URL integration", () => {
     expect(result.current.center[1]).toBeCloseTo(-1, 5)
     expect(window.location.hash).toContain("center=1.0000,-1.0000")
   })
+
+  it("animates back to origin and removes center and scale from the URL hash once settled", async () => {
+    const raf = installFakeRaf()
+    const canvas = makeCanvas(400, 300)
+
+    await updateLocationHash("#function-viewer?center=2.0000,-1.0000&scale=2")
+
+    const { result } = await renderHook(() => {
+      const ref = useRef<HTMLCanvasElement | null>(canvas)
+      const [center, setCenter, flushCenter] = useQueryParam(centerParam)
+      const [scale, setScale, flushScale] = useQueryParam(scaleParam)
+      const onSettle = useCallback(() => {
+        flushCenter()
+        flushScale()
+      }, [flushCenter, flushScale])
+      const { animateTo } = useCamera(ref, center, setCenter, scale, setScale, onSettle)
+      return { center, scale, animateTo }
+    })
+
+    await expect.poll(() => result.current.center).toEqual([2, -1])
+    await expect.poll(() => result.current.scale).toBe(2)
+
+    await act(async () => {
+      result.current.animateTo(defaultCenter, defaultScale)
+    })
+    for (let i = 0; i < 6; i++) {
+      await raf.step()
+    }
+    expect(result.current.center[0]).toBeGreaterThan(0)
+    expect(result.current.center[0]).toBeLessThan(2)
+    expect(result.current.scale).toBeGreaterThan(0.5)
+    expect(result.current.scale).toBeLessThan(2)
+
+    await raf.flush()
+    expect(result.current.center).toEqual(defaultCenter)
+    expect(result.current.scale).toBe(defaultScale)
+    expect(window.location.hash).toBe("#function-viewer")
+  })
 })

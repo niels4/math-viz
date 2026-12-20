@@ -12,6 +12,7 @@ import {
   focusAtom,
   highlightAtoms,
   hoverAtom,
+  jumpsAtom,
   mobileAtom,
   scrubModeAtoms,
   type TransformParam,
@@ -61,6 +62,7 @@ const TransformTag = ({ param }: { param: TransformParam }) => {
   const lit = useAtomValue(highlightAtoms[param])
   const setHover = useSetAtom(hoverAtom)
   const setFocus = useSetAtom(focusAtom)
+  const setJumps = useSetAtom(jumpsAtom)
 
   const params = useMemo(() => [param] as const, [param])
   const valueRef = useRef(value)
@@ -85,6 +87,11 @@ const TransformTag = ({ param }: { param: TransformParam }) => {
   )
 
   const resetToDefault = () => {
+    const from = valueRef.current
+    if (from === defaultValue) {
+      return
+    }
+    setJumps([{ param, from, to: defaultValue }])
     valueRef.current = defaultValue
     setValue(defaultValue, { flush: true })
   }

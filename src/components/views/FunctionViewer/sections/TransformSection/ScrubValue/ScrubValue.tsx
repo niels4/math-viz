@@ -1,4 +1,4 @@
-import { useAtom, useAtomValue } from "jotai"
+import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { createPortal } from "react-dom"
 
@@ -7,7 +7,13 @@ import { formatNumber, parseNumber } from "#src/util/format.ts"
 import { selectNothingUntilRelease } from "#src/util/pointer/selectNothing.ts"
 
 import { useTransformParam } from "../../../state/paramsContext.ts"
-import { highlightAtoms, scrubModeAtoms, type ScrubMode, type TransformParam } from "../../../state/state.ts"
+import {
+  highlightAtoms,
+  jumpsAtom,
+  scrubModeAtoms,
+  type ScrubMode,
+  type TransformParam,
+} from "../../../state/state.ts"
 import { Ruler } from "./Ruler.tsx"
 import { nudged, scrubbed, scrubMode, wheelDx } from "./scrub.ts"
 
@@ -57,6 +63,7 @@ export const ScrubValue = ({ id, param }: { id: string; param: TransformParam })
   const [value, setValue, flush, defaultValue] = useTransformParam(param)
   const [mode, setMode] = useAtom(scrubModeAtoms[param])
   const lit = useAtomValue(highlightAtoms[param])
+  const setJumps = useSetAtom(jumpsAtom)
 
   const [draft, setDraft] = useState<string | null>(null)
   const [typing, setTyping] = useState(false)
@@ -280,8 +287,12 @@ export const ScrubValue = ({ id, param }: { id: string; param: TransformParam })
 
   const onDoubleClick = () => {
     clearHover()
+    const from = valueRef.current
     setDraft(null)
     inputRef.current?.blur()
+    if (from !== defaultValue) {
+      setJumps([{ param, from, to: defaultValue }])
+    }
     valueRef.current = defaultValue
     setValue(defaultValue, { flush: true })
   }
@@ -330,8 +341,12 @@ export const ScrubValue = ({ id, param }: { id: string; param: TransformParam })
             } else if (e.key === "Escape") {
               e.preventDefault()
               const restore = typingFromRef.current
+              const from = valueRef.current
               e.currentTarget.blur()
               if (restore !== null) {
+                if (from !== restore) {
+                  setJumps([{ param, from, to: restore }])
+                }
                 valueRef.current = restore
                 setValue(restore, { flush: true })
               }
