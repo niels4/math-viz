@@ -19,7 +19,7 @@ const renderSelector = async (initial?: InitialFunctionViewerValues) =>
   )
 
 describe("FunctionSelector", () => {
-  it("selects x³ by default and switches functions while updating the readout", async () => {
+  it("selects sin x by default and switches functions while updating the readout", async () => {
     const screen = await renderSelector({ a: 2, b: 1, h: 1, k: -3, p: 2 })
 
     const x1 = screen.getByRole("radio", { name: "x" })
@@ -29,10 +29,10 @@ describe("FunctionSelector", () => {
     const readout = toElement(screen.getByTestId("function-readout"))
     const form = toElement(screen.getByTestId("function-form"))
 
-    await expect.element(x3).toBeChecked()
+    await expect.element(sinx).toBeChecked()
     expect(toElement(x1)).not.toBeChecked()
     expect(toElement(x2)).not.toBeChecked()
-    expect(toElement(sinx)).not.toBeChecked()
+    expect(toElement(x3)).not.toBeChecked()
 
     await x1.click()
     await expect.element(x1).toBeChecked()
@@ -62,19 +62,19 @@ describe("FunctionSelector", () => {
     const x3 = screen.getByRole("radio", { name: "x³" })
     const sinx = screen.getByRole("radio", { name: "sin x" })
 
-    await expect.element(x3).toBeChecked()
-    await act(async () => {
-      toElement(x3).focus()
-    })
-
-    await userEvent.keyboard("{ArrowRight}")
     await expect.element(sinx).toBeChecked()
+    await act(async () => {
+      toElement(sinx).focus()
+    })
 
     await userEvent.keyboard("{ArrowLeft}")
     await expect.element(x3).toBeChecked()
 
     await userEvent.keyboard("{ArrowLeft}")
     await expect.element(x2).toBeChecked()
+
+    await userEvent.keyboard("{ArrowRight}")
+    await expect.element(x3).toBeChecked()
   })
 
   it.runIf(isBrowser())("applies desktop, portrait phone, and landscape phone layouts", async () => {

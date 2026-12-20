@@ -337,7 +337,7 @@ describe("FunctionViewer", () => {
       sinRadio.click()
     })
 
-    await expect.poll(() => window.location.hash).toContain("func=sinx")
+    await expect.poll(() => window.location.hash).not.toContain("func=")
     expect(pendingCount()).toBe(1)
 
     await runFrame(2200)

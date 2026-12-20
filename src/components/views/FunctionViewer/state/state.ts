@@ -7,7 +7,7 @@ import type { FunctionSlug } from "./baseFunctions"
 export type TransformParam = "a" | "b" | "h" | "k"
 export type ScrubMode = "coarse" | "snap"
 
-export const DEFAULT_FUNC: FunctionSlug = "x3"
+export const DEFAULT_FUNC: FunctionSlug = "sinx"
 export const DEFAULT_TRANSFORMS: Record<TransformParam, number> = { a: 1, b: 1, h: 0, k: 0 }
 export const DEFAULT_P = 2
 

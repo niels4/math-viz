@@ -67,10 +67,10 @@ describe("FunctionReadout", () => {
     expectedForm: string
   }>([
     {
-      label: "default x3",
+      label: "default sinx",
       params: {},
-      expectedValue: "f(x) = x³",
-      expectedForm: "Form: f(x) = a((x − h)/b)³ + k",
+      expectedValue: "f(x) = sin(x)",
+      expectedForm: "Form: f(x) = a sin((x − h)/b) + k",
     },
     {
       label: "func=x1",
@@ -85,10 +85,10 @@ describe("FunctionReadout", () => {
       expectedForm: "Form: f(x) = a((x − h)/b)² + k",
     },
     {
-      label: "func=sinx",
-      params: { func: "sinx" },
-      expectedValue: "f(x) = sin(x)",
-      expectedForm: "Form: f(x) = a sin((x − h)/b) + k",
+      label: "func=x3",
+      params: { func: "x3" },
+      expectedValue: "f(x) = x³",
+      expectedForm: "Form: f(x) = a((x − h)/b)³ + k",
     },
     {
       label: "func=x2, a=-1.5, h=-2, k=0.75",
