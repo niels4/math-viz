@@ -15,6 +15,10 @@ export const progression = (path: string): string => `dev/progression/${path}`
 
 export const figmaPage = "https://www.figma.com/design/yj7gdCaBuQw4X2806iUHRc/MathViz?node-id=616-27218&p=f"
 
+export const rustAppPage = "https://niels4.github.io/math-viz-rust/"
+
+export const rustRepoPage = "https://github.com/niels4/math-viz-rust"
+
 export const concept: Phase = {
   route: "dev/concept",
   name: "Concept & Prototype",
@@ -68,4 +72,18 @@ export const mobile: Phase = {
   },
 }
 
-export const phases: readonly Phase[] = [concept, figma, webApp, mobile]
+export const native: Phase = {
+  route: "dev/native",
+  name: "Native & Multi-Platform",
+  colour: "var(--ordinal-07)",
+  story:
+    "A multi-agent Rust swarm ported the full app from the web spec to Rust and SDL3, shipping native builds for macOS, Windows, Linux, iOS, Android, and WebAssembly from one workspace.",
+  card: {
+    title: "Porting MathViz to Rust and SDL3",
+    text: "One sans-IO Rust workspace targeting macOS, Windows, Linux, WebAssembly, iOS, and Android with antialiased vectors.",
+    image: progression("06-native/macos-dark.jpg"),
+  },
+  cta: { label: "Open the Rust + WASM app", href: rustAppPage },
+}
+
+export const phases: readonly Phase[] = [concept, figma, webApp, mobile, native]

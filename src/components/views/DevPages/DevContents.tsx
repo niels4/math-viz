@@ -14,8 +14,8 @@ export const DevContents = () => {
           <h1 className={style.title}>How I built MathViz</h1>
           <p className={style.lede}>
             I built MathViz by combining hands-on prototyping with AI agents across visual design, desktop
-            implementation, and mobile touch ergonomics. These pages walk through each step from initial
-            concept to the finished web application.
+            implementation, mobile touch ergonomics, and a native Rust and SDL3 port. These pages walk through
+            each step from initial concept to six-platform builds.
           </p>
         </div>
         <img className={style.hero_image} src={heroPlane} alt="" width={512} height={236} />

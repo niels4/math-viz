@@ -5,7 +5,7 @@ import { Router } from "#src/components/router/Router"
 import { isBrowser, render, toElement, updateLocationHash } from "#test"
 
 import { DevContents } from "./DevContents"
-import { figmaPage } from "./phases"
+import { figmaPage, rustAppPage, rustRepoPage } from "./phases"
 
 import styleVars from "#src/style/style_vars.module.css"
 
@@ -14,7 +14,7 @@ afterEach(async () => {
 })
 
 describe("Developer pages", () => {
-  it("opens Step 1 from the contents page, steps through all 4 steps, and returns to all steps", async () => {
+  it("opens Step 1 from the contents page, steps through all 5 steps, and returns to all steps", async () => {
     await updateLocationHash("dev")
     const screen = await render(<Router routes={routes} />)
 
@@ -25,6 +25,9 @@ describe("Developer pages", () => {
       .toBeVisible()
     await expect.element(screen.getByRole("heading", { name: "Gemini Web App", level: 2 })).toBeVisible()
     await expect.element(screen.getByRole("heading", { name: "Mobile & Touch", level: 2 })).toBeVisible()
+    await expect
+      .element(screen.getByRole("heading", { name: "Native & Multi-Platform", level: 2 }))
+      .toBeVisible()
 
     await screen.getByRole("link", { name: /^Concept art, tokens, and first prototype/ }).click()
     await expect.element(screen.getByRole("heading", { name: "Concept & Prototype", level: 1 })).toBeVisible()
@@ -44,9 +47,15 @@ describe("Developer pages", () => {
     await expect.element(screen.getByRole("heading", { name: "Mobile & Touch", level: 1 })).toBeVisible()
     expect(window.location.hash).toBe("#dev/mobile")
 
-    await screen.getByRole("link", { name: "← Step 3 · Gemini Web App" }).click()
-    await expect.element(screen.getByRole("heading", { name: "Gemini Web App", level: 1 })).toBeVisible()
-    expect(window.location.hash).toBe("#dev/web-app")
+    await screen.getByRole("link", { name: "Step 5 · Native & Multi-Platform →" }).click()
+    await expect
+      .element(screen.getByRole("heading", { name: "Native & Multi-Platform", level: 1 }))
+      .toBeVisible()
+    expect(window.location.hash).toBe("#dev/native")
+
+    await screen.getByRole("link", { name: "← Step 4 · Mobile & Touch" }).click()
+    await expect.element(screen.getByRole("heading", { name: "Mobile & Touch", level: 1 })).toBeVisible()
+    expect(window.location.hash).toBe("#dev/mobile")
 
     await screen.getByRole("link", { name: "All steps" }).click()
     await expect.element(screen.getByRole("heading", { name: "How I built MathViz" })).toBeVisible()
@@ -133,6 +142,34 @@ describe("Developer pages", () => {
       .toBeVisible()
     await expect.element(screen.getByText("Axis-aligned swipe tags")).toBeVisible()
     await expect.element(screen.getByText("Long-press & callout suppression")).toBeVisible()
+  })
+
+  it("shows desktop, mobile emulator, architecture, and Rust + WASM links in Step 5", async () => {
+    await updateLocationHash("dev/native")
+    const screen = await render(<Router routes={routes} />)
+
+    await expect
+      .element(screen.getByRole("heading", { name: "Desktop & WebAssembly builds", level: 2 }))
+      .toBeVisible()
+    await expect
+      .element(screen.getByRole("heading", { name: "iOS Simulator & Android Emulator", level: 2 }))
+      .toBeVisible()
+    await expect
+      .element(
+        screen.getByRole("heading", { name: "Rust + SDL3 architecture & multi-agent workflow", level: 2 }),
+      )
+      .toBeVisible()
+    await expect.element(screen.getByText("iOS Simulator (iPhone 17 Pro)")).toBeVisible()
+    await expect.element(screen.getByText("Android Emulator (arm64-v8a)")).toBeVisible()
+    await expect.element(screen.getByText("Sans-IO Rust core & thin FFI shell")).toBeVisible()
+
+    const appLinks = screen.getByRole("link", { name: "Open the Rust + WASM app" })
+    await expect.element(appLinks.first()).toHaveAttribute("href", rustAppPage)
+    await expect.element(appLinks.first()).toHaveAttribute("target", "_blank")
+
+    const repoLink = screen.getByRole("link", { name: "View math-viz-rust on GitHub" })
+    await expect.element(repoLink).toHaveAttribute("href", rustRepoPage)
+    await expect.element(repoLink).toHaveAttribute("target", "_blank")
   })
 
   it("links straight to Figma from the contents page", async () => {
