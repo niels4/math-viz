@@ -83,7 +83,6 @@ export const native: Phase = {
     text: "One sans-IO Rust workspace targeting macOS, Windows, Linux, WebAssembly, iOS, and Android with antialiased vectors.",
     image: progression("06-native/macos-dark.jpg"),
   },
-  cta: { label: "Open the Rust + WASM app", href: rustAppPage },
 }
 
 export const phases: readonly Phase[] = [concept, figma, webApp, mobile, native]
